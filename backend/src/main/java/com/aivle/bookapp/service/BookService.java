@@ -2,6 +2,7 @@ package com.aivle.bookapp.service;
 
 import com.aivle.bookapp.global.exception.BookNotFoundException;
 import com.aivle.bookapp.global.exception.CommonErrorCode;
+import com.aivle.bookapp.repository.BookRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -48,7 +49,7 @@ public class BookService{
         if(book.getTitle()!=null) existing.setTitle(book.getTitle());
         if(book.getAuthor()!=null) existing.setAuthor(book.getAuthor());
         if(book.getContent()!=null) existing.setContent(book.getContent());
-        if(book.getCoverImageUrl()!=null || book.getCoverImageUrl().equals("")) existing.setImageUrl(book.getCoverImageUrl());
+        if(book.getCoverImageUrl()!=null || book.getCoverImageUrl().isEmpty()) existing.setImageUrl(book.getCoverImageUrl());
 
         return bookRepository.save(existing);
     }
