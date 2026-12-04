@@ -20,7 +20,6 @@ public class BookService{
     //B-01 도서 목록 조회
     @Transactional(readOnly=true)
     public List<Book> findAll(){
-
         return bookRepository.findAll();
     }
 
@@ -38,7 +37,7 @@ public class BookService{
     }
 
     // B-03 도서 등록
-    public Book save(Book book){
+    public Book create(Book book){
         return bookRepository.save(book);
     }
 
