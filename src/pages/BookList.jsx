@@ -4,6 +4,7 @@ import { getBooks } from '../api/books.js'
 import BookCard from '../components/BookCard.jsx'
 import Pagination from '../components/Pagination.jsx'
 import '../styles/BookList.css'
+import useBookOpenEffect from '../hooks/useBookOpenEffect.js'
 
 function getColumns() {
   if (typeof window === 'undefined') return 4
@@ -57,6 +58,8 @@ export default function BookList() {
 
   const columns = useColumns()
   const pageSize = getPageSize(columns)
+
+  const [effectOn, setEffectOn] = useBookOpenEffect()
 
   const [books, setBooks] = useState([])
   const [query, setQuery] = useState('')
@@ -150,7 +153,7 @@ export default function BookList() {
       <div className="page-title">
         <div className="page-title-text">
           <span className="page-title-eyebrow">WRITER'S WALK</span>
-          <h2>나의 책장</h2>
+          <h2>도서 목록</h2>
           {!loading && !error && books.length > 0 && (
             <p className="page-title-count">
               {appliedQuery || appliedCoverFilter !== 'all'
@@ -159,7 +162,19 @@ export default function BookList() {
             </p>
           )}
         </div>
-        <Link to="/books/new" className="btn">신규 등록</Link>
+        <button
+          type="button"
+          className="effect-toggle"
+          role="switch"
+          aria-checked={effectOn}
+          onClick={() => setEffectOn(!effectOn)}
+          title={effectOn ? '책 펼침 효과 끄기' : '책 펼침 효과 켜기'}
+        >
+          <span className="effect-toggle-label">펼침 효과</span>
+          <span className="effect-toggle-track" aria-hidden="true">
+            <span className="effect-toggle-thumb" />
+          </span>
+        </button>
       </div>
 
       {!loading && !error && books.length > 0 && (
