@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { deleteBook, updateBook } from '../api/books.js'
+import { Link, useParams } from 'react-router-dom'
+import { updateBook } from '../api/books.js'
 import {downloadCover} from '../../cover/api/images.js'
 import useBook from '../hooks/useBook.js'
+import useDeleteBook from '../hooks/useDeleteBook.js'
 import { useToast } from '../../../shared/contexts/ToastContext.js'
 import CoverGenerator from '../../cover/components/CoverGenerator.jsx'
 import '../styles/BookDetail.css'
@@ -19,26 +20,12 @@ function formatDate(iso) {
 
 export default function BookDetail() {
   const { id } = useParams()
-  const navigate = useNavigate()
   const toast = useToast()
   const { book, loading, error: loadError } = useBook(id)
-  const [deleting, setDeleting] = useState(false)
+  const { deleting, handleDelete } = useDeleteBook(book)
   const [isGenerating, setIsGenerating] = useState(false)
   // 방금 생성한 표지 (새로고침 없이 바로 보여주기 위함)
   const [newCover, setNewCover] = useState(null)
-
-  async function handleDelete() {
-    if (!book || !window.confirm(`「${book.title}」을(를) 삭제할까요?`)) return
-    setDeleting(true)
-    try {
-      await deleteBook(book.id)
-      toast.success(`「${book.title}」을(를) 삭제했어요`)
-      navigate('/')
-    } catch (err) {
-      toast.error(`도서 삭제에 실패했어요 (${err.message})`)
-      setDeleting(false)
-    }
-  }
 
   if (loading) return <p>불러오는 중…</p>
   if (!book) {
