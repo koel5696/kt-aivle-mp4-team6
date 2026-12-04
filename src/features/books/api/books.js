@@ -1,4 +1,4 @@
-import { ApiError, HTTP_STATUS } from '../constants/http.js'
+import { ApiError, HTTP_STATUS } from '../../../shared/constants/http.js'
 
 export const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3000'
 

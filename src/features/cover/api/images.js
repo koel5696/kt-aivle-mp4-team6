@@ -20,7 +20,7 @@ export async function downloadCover(title, imgUrl){
     link.remove()
 
     return {success:true, message:"이미지 다운로드 시작했습니다."}
-  }catch(error){
+  } catch {
     return {success:false, message:"이미지 다운로드 실패했습니다."}
   }
 }
