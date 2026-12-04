@@ -34,6 +34,7 @@ export default function Header() {
             로그인
           </button>
           <NavLink to="/signup">회원가입</NavLink>
+          <NavLink to="/mypage">마이페이지</NavLink>
         </nav>
       </div>
       {loginOpen && <LoginModal onClose={closeLogin} onLoginSuccess={handleLoginSuccess} />}
