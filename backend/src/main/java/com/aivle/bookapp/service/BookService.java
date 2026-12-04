@@ -49,7 +49,10 @@ public class BookService{
         if(book.getTitle()!=null) existing.setTitle(book.getTitle());
         if(book.getAuthor()!=null) existing.setAuthor(book.getAuthor());
         if(book.getContent()!=null) existing.setContent(book.getContent());
-        if(book.getCoverImageUrl()!=null || book.getCoverImageUrl().isEmpty()) existing.setImageUrl(book.getCoverImageUrl());
+        if(book.getCoverImageUrl()!=null &&
+                !book.getCoverImageUrl().equals(existing.getCoverImageUrl())) {
+            existing.setImageUrl(book.getCoverImageUrl());
+        }
 
         return bookRepository.save(existing);
     }
