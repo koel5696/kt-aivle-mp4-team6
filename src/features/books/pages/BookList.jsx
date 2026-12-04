@@ -1,84 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { getBooks } from '../api/books.js'
+import { Link } from 'react-router-dom'
 import BookShelf from '../components/BookShelf.jsx'
 import '../styles/BookList.css'
 import useBookOpenEffect from '../hooks/useBookOpenEffect.js'
-
-function getTimestamp(book) {
-  const value = book.updatedAt || book.createdAt
-  const time = value ? new Date(value).getTime() : NaN
-  return Number.isNaN(time) ? 0 : time
-}
+import useBooks from '../hooks/useBooks.js'
+import useBookSearch from '../hooks/useBookSearch.js'
 
 export default function BookList() {
-  const [, setSearchParams] = useSearchParams()
-
   const [effectOn, setEffectOn] = useBookOpenEffect()
-
-  const [books, setBooks] = useState([])
-  const [query, setQuery] = useState('')
-  const [selectedCoverFilter, setSelectedCoverFilter] = useState('all')
-  const [appliedQuery, setAppliedQuery] = useState('')
-  const [appliedCoverFilter, setAppliedCoverFilter] = useState('all')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  
-  useEffect(() => {
-    let cancelled = false
-
-    // 교안 패턴: useEffect 안에 비동기 함수를 만들고 바로 호출
-    async function loadBooks() {
-      try {
-        const data = await getBooks()
-        if (cancelled) return
-        setBooks(Array.isArray(data) ? data : [])
-        setError(null)
-      } catch (err) {
-        if (!cancelled) setError(err.message)
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
-    }
-
-    loadBooks()
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  
-  const filteredBooks = useMemo(() => {
-    const keyword = appliedQuery.trim().toLocaleLowerCase()
-
-    return books
-      .filter((book) => {
-        const title = String(book.title ?? '').toLocaleLowerCase()
-        const author = String(book.author ?? '').toLocaleLowerCase()
-        const matchesSearch =
-          !keyword || title.includes(keyword) || author.includes(keyword)
-
-        const hasCover = Boolean(book.coverImageUrl)
-        const matchesCover =
-          appliedCoverFilter === 'all' ||
-          (appliedCoverFilter === 'with-cover' && hasCover) ||
-          (appliedCoverFilter === 'without-cover' && !hasCover)
-
-        return matchesSearch && matchesCover
-      })
-      .sort((a, b) => getTimestamp(b) - getTimestamp(a))
-  }, [books, appliedQuery, appliedCoverFilter])
-
-  function handleSearch(event) {
-    event.preventDefault()
-    const value = event.currentTarget.elements.namedItem('book-query').value
-
-    setQuery(value)
-    setAppliedQuery(value.trim())
-    setAppliedCoverFilter(selectedCoverFilter)
-    setSearchParams({}, { replace: true })
-  }
+  const { books, loading, error } = useBooks()
+  const {
+    query,
+    setQuery,
+    selectedCoverFilter,
+    setSelectedCoverFilter,
+    isFiltered,
+    filteredBooks,
+    handleSearch,
+  } = useBookSearch(books)
 
   return (
     <section className="book-list-section">
@@ -88,7 +26,7 @@ export default function BookList() {
           <h2>도서 목록</h2>
           {!loading && !error && books.length > 0 && (
             <p className="page-title-count">
-              {appliedQuery || appliedCoverFilter !== 'all'
+              {isFiltered
                 ? `검색 결과 ${filteredBooks.length}권 · 전체 ${books.length}권`
                 : `지금 ${books.length}권이 진열되어 있어요`}
             </p>
