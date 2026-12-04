@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { generateCoverImage } from '../api/openai.js'
-import { useToast } from '../contexts/ToastContext.js'
+import { useToast } from '../../../shared/contexts/ToastContext.js'
 import '../styles/CoverGenerator.css'
 
 // AI 표지 만들기 패널 (상세 · 등록 · 수정 화면 공통)
