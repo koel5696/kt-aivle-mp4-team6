@@ -133,7 +133,7 @@ export default function BookForm({
 
                     {error && <p className="error">{error}</p>}
 
-                    <div className="book-form-button">
+                    <div className="btn-group">
                         <Link to="/" className="btn" onClick={handleCancel}>취소</Link>
                         <button
                             className="btn btn-primary"

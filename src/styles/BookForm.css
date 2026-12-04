@@ -1,7 +1,3 @@
-main.container:has(.book-form) {
-  max-width: 1280px;
-}
-
 .book-form {
     padding-top: 20px;
     flex: 1;
@@ -32,8 +28,8 @@ main.container:has(.book-form) {
     justify-content: center;
     align-items: center;
 
-    border-radius: 4px 10px 10px 4px;
-    background: #e0d8cd;
+    border-radius: 4px var(--radius-lg) var(--radius-lg) 4px;
+    background: var(--cover-placeholder-bg);
     overflow: hidden;
 }
 .book-form-img img {
@@ -74,7 +70,7 @@ main.container:has(.book-form) {
     cursor: not-allowed;
 }
 .book-form-img span {
-    color: #8a7868;
+    color: var(--text-subtle);
     font-size: 14px;
 }
 .book-form-img-section input {
@@ -92,37 +88,11 @@ main.container:has(.book-form) {
 
 .form {
     width: 100%;
-    display: flex; 
-    flex-direction: column; 
     align-self: flex-start; /* 왼쪽 표지 영역이 길어져도 입력 칸이 벌어지지 않게 */
-    gap: 14px; 
-}
-.form label { 
-    display: flex; 
-    flex-direction: column; 
-    gap: 6px; 
-    font-size: 14px; 
-}
-.book-form-img-section input,
-.form input,
-.form textarea {
-    width: 100%;
-    box-sizing: border-box;
-    font: inherit;
-    font-size: 14px;
-    padding: 8px 10px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: #fff;
 }
 .form textarea { 
     min-height: 240px; 
     resize: none; 
-}
-.book-form-button {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
 }
 
 /* 입력 글자 수 표시 */
@@ -177,11 +147,4 @@ main.container:has(.book-form) {
         min-height: 180px;
     }
 
-    .book-form-button {
-        gap: 8px;
-    }
-    .book-form-button .btn {
-        flex: 1;
-        text-align: center;
-    }
 }

@@ -103,11 +103,11 @@ export default function BookDetail() {
           </header>
 
           <div className="detail-section">
-            <h3 className="detail-section-title">책 소개</h3>
+            <h3 className="section-title">책 소개</h3>
             <p className="detail-content">{book.content}</p>
           </div>
 
-          <div className="detail-buttons">
+          <div className="btn-group">
             <button
               className="btn btn-primary" 
               type="button"

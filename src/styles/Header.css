@@ -1,5 +1,5 @@
 .header { 
-  background: #fff; 
+  background: var(--surface); 
   border-bottom: 1px solid var(--border); 
 }
 .header-inner { 
@@ -11,7 +11,7 @@
 
 .header-inner.container {
   width: 100%;
-  max-width: 1280px;
+  max-width: var(--container-wide);
 }
 
 .logo {
@@ -45,11 +45,11 @@
 }
 .nav a:hover,
 .nav a:focus-visible {
-  color: #8a7868;
+  color: var(--text-subtle);
   transform: translateY(-2px);
 }
 .nav a:focus-visible {
-  outline: 2px solid #8a7868;
+  outline: 2px solid var(--text-subtle);
   outline-offset: 4px;
   border-radius: 2px;
 }

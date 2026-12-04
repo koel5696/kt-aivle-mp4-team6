@@ -65,7 +65,7 @@ export default function CoverGenerator({
   return (
     <div className={`cover-gen${stacked ? ' cover-gen-stacked' : ''}`}>
       <div className="cover-gen-head">
-        <h3 className="cover-gen-title">AI 표지 만들기</h3>
+        <h3 className="section-title">AI 표지 만들기</h3>
         <p className="cover-gen-desc">{description}</p>
       </div>
 

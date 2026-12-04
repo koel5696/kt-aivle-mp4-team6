@@ -1,7 +1,3 @@
-main.container:has(.book-detail-section) {
-    max-width: 1280px;
-}
-
 .book-detail-section {
     display: flex;
     flex-direction: column;
@@ -33,8 +29,8 @@ main.container:has(.book-detail-section) {
     flex-shrink: 0;
     align-self: flex-start;
     aspect-ratio: 7 / 10;
-    border-radius: 4px 10px 10px 4px;
-    background: #e0d8cd;
+    border-radius: 4px var(--radius-lg) var(--radius-lg) 4px;
+    background: var(--cover-placeholder-bg);
     overflow: hidden;
     box-shadow: 0 10px 24px rgba(60, 40, 20, 0.18);
 }
@@ -57,14 +53,14 @@ main.container:has(.book-detail-section) {
     text-align: center;
 }
 .detail-img-empty-title {
-    color: #5e4d3d;
+    color: var(--text-warm);
     font-size: 22px;
     font-weight: 700;
     line-height: 1.4;
     word-break: keep-all;
 }
 .detail-img-empty-hint {
-    color: #8a7868;
+    color: var(--text-subtle);
     font-size: 13px;
 }
 
@@ -107,7 +103,7 @@ main.container:has(.book-detail-section) {
     padding: 2px 8px;
     border-radius: 999px;
     background: #efe9e1;
-    color: #6f5e4e;
+    color: var(--text-label);
     font-size: 12px;
     font-weight: 600;
 }
@@ -134,99 +130,17 @@ main.container:has(.book-detail-section) {
     flex-direction: column;
     gap: 12px;
 }
-.detail-section-title {
-    margin: 0;
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 600;
-}
 .detail-content {
     margin: 0;
     padding: 20px 22px;
-    border-radius: 10px;
-    background: #fff;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
     border: 1px solid var(--border);
     font-size: 17px;
     line-height: 1.8;
     white-space: pre-wrap;
     word-break: keep-all;
     overflow-wrap: anywhere;
-}
-
-.detail-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-}
-
-/* ───── AI 표지 만들기 ───── */
-.cover-gen {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 20px 22px;
-    border-radius: 10px;
-    background: #faf6f0;
-    border: 1px dashed #d8cbb8;
-}
-.cover-gen-head {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-.cover-gen-desc {
-    margin: 0;
-    color: var(--muted);
-    font-size: 13px;
-}
-.cover-gen-fields {
-    display: flex;
-    gap: 12px;
-}
-.cover-gen-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #6f5e4e;
-}
-.cover-gen-key {
-    flex: 1;
-    min-width: 0;
-}
-.cover-gen-field input,
-.cover-gen-field select {
-    width: 100%;
-    box-sizing: border-box;
-    height: 40px;
-    padding: 0 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: #fff;
-    font: inherit;
-    font-weight: 400;
-    color: var(--text);
-}
-.cover-gen-field select {
-    min-width: 140px;
-}
-.cover-gen-field input[aria-invalid="true"] {
-    border-color: var(--danger);
-    box-shadow: 0 0 0 3px rgba(224, 49, 49, 0.12);
-}
-.cover-gen-error {
-    margin: 0;
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: #fff0f0;
-    color: var(--danger);
-    font-size: 14px;
-    line-height: 1.5;
-}
-.cover-gen-submit {
-    height: 44px;
-    font-weight: 600;
 }
 
 @media (max-width: 1023px) {
@@ -248,9 +162,5 @@ main.container:has(.book-detail-section) {
     }
     .detail-title {
         font-size: 26px;
-    }
-    .detail-buttons .btn {
-        flex: 1;
-        text-align: center;
     }
 }
