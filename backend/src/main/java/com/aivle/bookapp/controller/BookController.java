@@ -1,8 +1,9 @@
 package com.aivle.bookapp.controller;
 
 import com.aivle.bookapp.domain.Book;
+import com.aivle.bookapp.service.BookService;
 import jakarta.validation.Valid;
-import java.util.Map;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -19,35 +20,49 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/books")
 public class BookController {
 
+    private final BookService bookService;
+
+    public BookController(BookService bookService) {
+        this.bookService = bookService;
+    }
+
     @GetMapping
     public ResponseEntity<?> getBooks(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "8") int limit
     ) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        if (page < 1 || limit < 1) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        Page<Book> result = bookService.getPage(page - 1, limit, "id");
+        return ResponseEntity.ok(result.getContent());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getBook(@PathVariable Long id) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        return ResponseEntity.ok(bookService.findById(id));
     }
 
     @PostMapping
     public ResponseEntity<?> createBook(@Valid @RequestBody Book request) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Book savedBook = bookService.create(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedBook);
     }
 
     @PatchMapping("/{id}")
     public ResponseEntity<?> updateBook(
             @PathVariable Long id,
-            @RequestBody Map<String, Object> request
+            @RequestBody Book request
     ) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Book updatedBook = bookService.update(id, request);
+        return ResponseEntity.ok(updatedBook);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteBook(@PathVariable Long id) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+    public ResponseEntity<Void> deleteBook(@PathVariable Long id) {
+        bookService.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/likes")
