@@ -57,17 +57,41 @@ export default function BookDetail() {
       <Link to="/" className="detail-back">← 목록으로</Link>
 
       <section className="detail">
-        <div className="detail-img">
-          {coverImageUrl ? (
-            <img src={coverImageUrl} alt={`${book.title} 표지`} />
-          ) : (
-            <div className="detail-img-empty">
-              <span className="detail-img-empty-title">{book.title}</span>
-              <span className="detail-img-empty-hint">아직 표지가 없어요</span>
-            </div>
+        <div className="detail-cover">
+          <div className="detail-img">
+            {coverImageUrl ? (
+              <img src={coverImageUrl} alt={`${book.title} 표지`} />
+            ) : (
+              <div className="detail-img-empty">
+                <span className="detail-img-empty-title">{book.title}</span>
+                <span className="detail-img-empty-hint">아직 표지가 없어요</span>
+              </div>
+            )}
+          </div>
+          {coverImageUrl && (
+            <button
+              className="btn btn-primary cover-download-btn"
+              type="button"
+              onClick={async () => {
+                try {
+                  const downResult = await downloadCover(book.title, coverImageUrl)
+
+                  if (downResult.success) {
+                    toast.success(downResult.message)
+                  } else {
+                    toast.error(downResult.message)
+                  }
+                } catch {
+                  toast.error('커버 다운로드 불가')
+                }
+              }}
+              disabled={!coverImageUrl || deleting}
+            >
+              커버 이미지 다운로드
+            </button>
           )}
         </div>
-
+        
         <div className="detail-body">
           <header className="detail-header">
             <h2 className="detail-title">{book.title}</h2>
@@ -95,26 +119,9 @@ export default function BookDetail() {
           </div>
 
           <div className="btn-group">
-            <button
-              className="btn btn-primary" 
-              type="button"
-              onClick={async ()=>{
-                try{
-                  const downResult = await downloadCover(book.title, coverImageUrl)
-                  
-                  if (downResult.success) {
-                    toast.success(downResult.message)
-                  } else {
-                    toast.error(downResult.message)
-                  }
-                } catch {
-                  toast.error('커버 다운로드 불가')
-                }
-                }}
-              disabled={!coverImageUrl || deleting}>
-                 커버 이미지 다운로드
-            </button>
+            
 
+            {/* TODO: 수정/삭제 버튼은 작성자만 보이게 */}
             <Link to={`/books/${book.id}/edit`} className="btn btn-primary">수정하기</Link>
             
             <button
@@ -126,17 +133,6 @@ export default function BookDetail() {
               {deleting ? '삭제 중…' : '삭제'}
             </button>
           </div>
-
-          <CoverGenerator
-              title={book.title}
-              author={book.author}
-              content={book.content}
-              hasCover={Boolean(coverImageUrl)}
-              onGenerated={handleCoverGenerated}
-              onBusyChange={setIsGenerating}
-              successMessage="AI 표지를 저장했어요"
-              description="제목·지은이·책 소개를 바탕으로 표지를 그려요. API 키는 저장되지 않아요."
-            />
         </div>
       </section>
     </div>
