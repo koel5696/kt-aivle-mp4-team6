@@ -8,6 +8,7 @@ import Footer from './shared/layout/Footer.jsx'
 import ToastProvider from './shared/components/ToastProvider.jsx'
 import NotFound from './shared/pages/NotFound.jsx'
 import Signup from './features/auth/pages/Signup.jsx'
+import Mypage from './features/mypage/pages/Mypage.jsx'
 
 // 라우터 설정 — 화면 구성은 README "화면 구성" 참고
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="/books/:id" element={<BookDetail />} />
           <Route path="/books/:id/edit" element={<BookEdit />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/mypage" element={<Mypage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
