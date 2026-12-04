@@ -102,8 +102,12 @@ export default function BookDetail() {
                 try{
                   const downResult = await downloadCover(book.title, coverImageUrl)
                   
-                  downResult.success ? toast.success(downResult.message):toast.error(downResult.message)
-                }catch(err){
+                  if (downResult.success) {
+                    toast.success(downResult.message)
+                  } else {
+                    toast.error(downResult.message)
+                  }
+                } catch {
                   toast.error('커버 다운로드 불가')
                 }
                 }}
