@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import LoginModal from './LoginModal'
-import '../styles/Header.css'
+import LoginModal from '../../features/auth/components/LoginModal.jsx'
+import './styles/Header.css'
 
 // C-01 공통 레이아웃: 로고 + 네비게이션
 export default function Header() {
