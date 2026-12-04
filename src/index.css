@@ -2,12 +2,32 @@
 
 /* 기본 스타일 — 세부 스타일링은 추후 작업 */
 :root {
+  /* ───── 색상 ───── */
   --bg: #f7f7f5;
+  --surface: #fff;              /* 카드·입력칸 등 흰 바탕 */
+  --surface-warm: #fffdf8;      /* 책방 톤의 밝은 바탕 */
   --text: #222;
   --muted: #777;
   --border: #e2e2e2;
   --primary: #3b5bdb;
   --danger: #e03131;
+
+  /* 책방(갈색) 톤 */
+  --text-warm: #5e4d3d;         /* 짙은 갈색 글자 */
+  --text-label: #6f5e4e;        /* 라벨·뱃지 글자 */
+  --text-subtle: #8a7868;       /* 보조 글자·호버 */
+  --accent: #8a6d3b;            /* 강조색(포커스·활성) */
+  --accent-hover: #7a5634;      /* 강조색 호버·눌림 */
+  --border-warm: #dccdb5;
+  --cover-placeholder-bg: #e0d8cd; /* 표지 없는 자리 배경 */
+
+  /* ───── 모양 ───── */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --container-width: 1080px;
+  --container-wide: 1280px;
+
   font-family: 'Gowun Batang', serif;
   font-weight: 400;
   font-size: 16px;
@@ -38,17 +58,22 @@ main {
 }
 
 .container { 
-  max-width: 1080px;
+  max-width: var(--container-width);
   margin: 0 auto;
   padding: 20px;
+}
+
+/* 폼·상세·목록 화면은 본문을 넓게 */
+main.container:has(.book-form, .book-detail-section, .book-list-section) {
+  max-width: var(--container-wide);
 }
 
 .btn {
   display: inline-block; 
   padding: 8px 14px; 
   border: 1px solid var(--muted);
-  border-radius: 6px; 
-  background: #fff; 
+  border-radius: var(--radius-sm); 
+  background: var(--surface); 
   cursor: pointer; 
   color: var(--muted);
   font-size: 14px;
@@ -88,4 +113,59 @@ main {
 }
 .error { 
   color: var(--danger); 
+}
+
+/* ───── 입력 칸 공통 ───── */
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* 라벨 + 입력 칸을 세로로 쌓는 폼 */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+/* 하단 버튼 줄 */
+.btn-group {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* 작은 회색 소제목 */
+.section-title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .btn-group .btn {
+    flex: 1;
+    text-align: center;
+  }
 }

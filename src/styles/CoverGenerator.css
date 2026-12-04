@@ -4,7 +4,7 @@
     flex-direction: column;
     gap: 14px;
     padding: 20px 22px;
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     background: #faf6f0;
     border: 1px dashed #d8cbb8;
 }
@@ -28,7 +28,7 @@
     gap: 6px;
     font-size: 13px;
     font-weight: 600;
-    color: #6f5e4e;
+    color: var(--text-label);
 }
 .cover-gen-key {
     flex: 1;
@@ -36,16 +36,9 @@
 }
 .cover-gen .cover-gen-field input,
 .cover-gen .cover-gen-field select {
-    width: 100%;
-    box-sizing: border-box;
     height: 40px;
     padding: 0 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: #fff;
-    font: inherit;
     font-weight: 400;
-    color: var(--text);
 }
 .cover-gen .cover-gen-field select {
     min-width: 140px;
@@ -57,7 +50,7 @@
 .cover-gen-error {
     margin: 0;
     padding: 10px 12px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: #fff0f0;
     color: var(--danger);
     font-size: 14px;
@@ -66,19 +59,15 @@
 .cover-gen-submit {
     height: 44px;
     font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 @media (max-width: 720px) {
     .cover-gen-fields {
         flex-direction: column;
     }
-}
-
-.cover-gen-title {
-    margin: 0;
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 600;
 }
 
 /* 등록·수정 화면처럼 좁은 칸에 넣을 때: 위아래로 쌓기 */
@@ -100,11 +89,6 @@
     line-height: 1.5;
 }
 
-.cover-gen-submit {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
 .cover-gen-hint {
     margin: -6px 0 0;
     color: var(--muted);
