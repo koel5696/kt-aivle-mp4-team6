@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { deleteBook, updateBook } from '../api/books.js'
-import {downloadCover} from '../api/images.js'
+import {downloadCover} from '../../cover/api/images.js'
 import useBook from '../hooks/useBook.js'
-import { useToast } from '../contexts/ToastContext.js'
-import CoverGenerator from '../components/CoverGenerator.jsx'
+import { useToast } from '../../../shared/contexts/ToastContext.js'
+import CoverGenerator from '../../cover/components/CoverGenerator.jsx'
 import '../styles/BookDetail.css'
-import NotFound from './NotFound.jsx'
+import NotFound from '../../../shared/pages/NotFound.jsx'
 
 // 2026년 11월 23일 형태로 표시
 function formatDate(iso) {

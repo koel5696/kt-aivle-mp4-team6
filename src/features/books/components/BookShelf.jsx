@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import BookCard from './BookCard.jsx'
-import Pagination from './Pagination.jsx'
+import Pagination from '../../../shared/components/Pagination.jsx'
 import useColumns from '../hooks/useColumns.js'
 
 function chunk(items, size) {

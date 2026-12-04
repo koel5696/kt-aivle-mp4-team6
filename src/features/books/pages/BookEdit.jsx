@@ -3,9 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { updateBook } from '../api/books.js'
 import useBook from '../hooks/useBook.js'
 import BookForm from '../components/BookForm.jsx'
-import { useToast } from '../contexts/ToastContext.js'
+import { useToast } from '../../../shared/contexts/ToastContext.js'
 import '../styles/BookForm.css'
-import NotFound from './NotFound.jsx'
+import NotFound from '../../../shared/pages/NotFound.jsx'
 
 export default function BookEdit() {
   const { id } = useParams()
