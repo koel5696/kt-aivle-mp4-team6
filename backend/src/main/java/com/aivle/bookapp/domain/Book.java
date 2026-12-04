@@ -20,15 +20,16 @@ public class Book extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 200)
+    @Column(nullable = false, length = 50)
     @NotBlank(message = "제목은 필수입니다.")
     private String title;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, length = 20)
     @NotBlank(message = "저자는 필수입니다.")
     private String author;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(nullable = false, length = 1000)
+    @NotBlank(message = "내용은 필수입니다.")
     private String content;
 
     @Column(name = "cover_image_url", columnDefinition = "TEXT")
