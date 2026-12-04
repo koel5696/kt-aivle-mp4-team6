@@ -1,11 +1,11 @@
-import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { updateBook } from '../api/books.js'
 import useBook from '../hooks/useBook.js'
+import useBookForm from '../hooks/useBookForm.js'
 import BookForm from '../components/BookForm.jsx'
-import { useToast } from '../contexts/ToastContext.js'
+import { useToast } from '../../../shared/contexts/ToastContext.js'
 import '../styles/BookForm.css'
-import NotFound from './NotFound.jsx'
+import NotFound from '../../../shared/pages/NotFound.jsx'
 
 export default function BookEdit() {
   const { id } = useParams()
@@ -37,28 +37,18 @@ export default function BookEdit() {
 function BookEditForm({ book }) {
   const navigate = useNavigate()
   const toast = useToast()
-
-  const [form, setForm] = useState({
-    title: book.title,
-    author: book.author,
-    content: book.content,
-    coverImageUrl: book.coverImageUrl || '',
-  })
-  const [error, setError] = useState(null)
-  const [submitting, setSubmitting] = useState(false)
+  const { form, setForm, error, setError, submitting, setSubmitting, validate } =
+    useBookForm({
+      title: book.title,
+      author: book.author,
+      content: book.content,
+      coverImageUrl: book.coverImageUrl || '',
+    })
 
   async function handleSubmit(event) {
     event.preventDefault()
-    const next = {
-      ...form,
-      title: form.title.trim(),
-      author: form.author.trim(),
-      content: form.content.trim(),
-    }
-    if (!next.title || !next.author || !next.content) {
-      setError('제목, 저자, 내용을 모두 입력하세요.')
-      return
-    }
+    const next = validate()
+    if (!next) return
 
     const patch = {}
     if (next.title !== book.title) patch.title = next.title

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import CoverGenerator from "./CoverGenerator.jsx";
+import CoverGenerator from "../../cover/components/CoverGenerator.jsx";
 
 // 입력 최대 글자 수 (유효성 검사: 길이 제한)
 const MAX_LENGTH = {

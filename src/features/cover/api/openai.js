@@ -1,4 +1,4 @@
-import { ApiError, HTTP_STATUS } from '../constants/http.js'
+import { ApiError, HTTP_STATUS } from '../../../shared/constants/http.js'
 
 const OPENAI_IMAGE_API_URL = 'https://api.openai.com/v1/images/generations'
 

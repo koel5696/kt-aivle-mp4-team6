@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import '../styles/NotFound.css'
+import './styles/NotFound.css'
 
 // 찾는 대상이 없을 때 공통 안내 화면 (404, 없는 도서, 서버 연결 실패 등)
 export default function NotFound({

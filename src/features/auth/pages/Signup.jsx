@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useToast } from '../contexts/ToastContext.js'
+import { useToast } from '../../../shared/contexts/ToastContext.js'
 import '../styles/Signup.css'
 
 const MAX_LENGTH = {

@@ -10,4 +10,7 @@ public interface BookLikeRepository extends JpaRepository<BookLike, Long> {
     Optional<BookLike> findByUserAndBook(User user, Book book);
     boolean existsByUserAndBook(User user, Book book);
     long countByBook(Book book);
+
+
+    void deleteByBook(Book book);
 }
