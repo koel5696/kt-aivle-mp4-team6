@@ -1,11 +1,28 @@
 # 📚 작가의 산책 — AI 표지 생성 도서관리 시스템
 
-> KT AIVLE School AI 트랙 02반 6조 · 미니프로젝트 4차
-> 도서를 등록·조회·수정·삭제하고, OpenAI GPT Image로 도서 내용에 어울리는 표지를 자동 생성하는 React 웹 애플리케이션
+> KT AIVLE School AI 트랙 02반 6조 · 미니프로젝트 4차(Frontend) + 5차(Backend)
+> 도서를 등록·조회·수정·삭제하고, OpenAI GPT Image로 도서 내용에 어울리는 표지를 자동 생성하는 웹 서비스
+
+- **4차**: React 화면 + json-server(Mock API)로 도서 CRUD와 AI 표지 생성 구현
+- **5차**: json-server를 **Spring Boot + JPA + H2** 백엔드로 교체하고, 세션 로그인 · 좋아요로 확장
 
 <br>
 
 ## 👥 팀원 및 역할
+
+### 5차 (Backend)
+
+| 이름 | 역할 | 담당 |
+|---|---|---|
+| 오승현 | 조장 · 백엔드 개발(1) | 과제 총괄, 저장소 관리, 백엔드 개발 |
+| 윤민수 | PM · 발표 | 프로젝트 초기 설정, ERD · API 명세, README, 발표 |
+| 김윤기 | 서기 · 통합 / 예외 처리 | 전역 예외 처리, 프론트 · 백엔드 통합 |
+| 강태영 | 백엔드 개발(2) · PPT | 백엔드 개발, PPT 제작 |
+| 박시온 | 백엔드 개발(3) · PPT | 백엔드 개발, PPT 제작 |
+| 정유정 | AI / Frontend 연동 · PPT | 프론트 연동, OpenAI 표지 흐름, PPT 제작 |
+
+<details>
+<summary>4차 (Frontend) 역할</summary>
 
 | 이름 | 역할 | 담당 |
 |---|---|---|
@@ -16,6 +33,8 @@
 | 박시온 | 스타일링 · QA | CSS, 로딩/에러 상태 UI, E2E 테스트, 코드 리뷰 |
 | 윤민수 | 발표 · 문서 | README 작성, UI 디자인 개선 · 코드 리팩토링, 데모 시연 |
 
+</details>
+
 <br>
 
 ## 🛠 기술 스택
@@ -23,22 +42,27 @@
 | 구분 | 기술 |
 |---|---|
 | Frontend | React 19, Vite, React Router, fetch API |
-| Mock Server | json-server 0.17.4 (로컬 REST API, devDependency) |
-| AI | OpenAI API — GPT Image 2 |
-| 협업 | GitHub (이슈 · PR 템플릿, GitHub Actions CI: lint → build) |
-| 배포 | Vercel (프론트엔드만 배포, json-server는 로컬 실행) |
+| Backend | Java 17, Spring Boot 4.2, Spring MVC, Spring Data JPA, Spring Security(세션), Validation, Lombok |
+| Database | H2 (파일 모드) |
+| AI | OpenAI API — GPT Image 2 (프론트에서 직접 호출) |
+| 협업 | GitHub (이슈 · PR 템플릿), GitHub Actions CI (프론트: lint → build / 백엔드: Gradle build · test) |
+| 배포 | Vercel (프론트엔드) |
 
 <br>
 
 ## 🏗 서비스 구성도
 
 ```
-[React App (Vite)] ──fetch GET/POST/PATCH/DELETE──▶ [json-server :3000] ──▶ db.json
+[React App :5173] ──fetch GET/POST/PATCH/DELETE (세션 쿠키)──▶ [Spring Boot :8080] ──JPA──▶ [H2 DB]
+        │                                                    Controller → Service → Repository
         │
         └──fetch POST (API Key + prompt)──▶ [OpenAI GPT Image]
                  ◀── b64_json 응답 ──┘
-        b64_json → Data URL 변환 → PATCH /books/:id (coverImageUrl)
+        b64_json → Data URL 변환 → PATCH /books/{id} (coverImageUrl)
 ```
+
+- OpenAI는 **프론트에서 직접 호출**하고, 백엔드는 생성된 표지(Data URL)를 저장만 합니다. 백엔드는 API Key를 다루지 않습니다.
+- 프론트(5173)와 백엔드(8080)는 주소가 달라 **CORS**를 허용합니다 (`WebConfig`).
 
 <br>
 
@@ -58,12 +82,12 @@
 #### 신규 도서 등록
 - `[신규 등록]` 버튼 → 제목 · 저자 · 내용 입력 폼 + AI 표지 만들기 (표지는 선택, 나중에 상세 · 수정에서도 생성 가능)
 - 제목·저자·내용이 비어 있으면 **"제목, 저자, 내용을 모두 입력하세요."** 안내 후 저장 막음
-- `createdAt` / `updatedAt` 자동 기록
+- 등록일 · 수정일은 서버가 자동 기록
 - 저장하면 목록 페이지로 이동하고, 새 도서가 목록에 바로 추가됨
 
 #### 도서 수정
 - `[수정하기]` 클릭 시 기존 제목 · 저자 · 내용 · 표지가 폼에 자동으로 채워짐
-- 저장 시 `updatedAt`(수정일) 갱신
+- 바뀐 필드만 `PATCH`로 보내고, 저장 시 수정일 갱신
 - 저장 완료 후 상세 페이지로 이동
 
 #### 도서 삭제
@@ -72,13 +96,18 @@
 
 #### AI 표지 이미지 생성
 - 상세 · 등록 · 수정 화면의 **AI 표지 만들기**에서 OpenAI API Key 입력 (password 타입, 코드에 저장하지 않음)
-- 제목 · 저자 · 내용으로 프롬프트를 구성해 GPT Image API를 호출하고, `b64_json`을 Data URL로 변환
+- 제목 · 저자 · 내용을 키워드로 프롬프트를 구성해 GPT Image API를 호출하고, `b64_json`을 Data URL로 변환
 - **상세 페이지**에서는 생성 즉시 `coverImageUrl`을 `PATCH`로 저장하고 화면에 바로 반영
 - **등록 · 수정 폼**에서는 미리보기만 붙이고, 저장 버튼을 눌러야 반영됨 (저장하지 않고 나가면 새 표지는 사라짐)
+- 표지를 다시 만들려면 `[AI 표지 다시 만들기]`
 
-#### 재생성
-- 표지를 다시 만들려면 `[AI 표지 다시 만들기]`를 누르면 됨
-- 상세에서는 바로 저장되고, 등록·수정에서는 폼을 저장해야 반영됨
+### 확장 기능 (5차)
+
+| 기능 | 설명 | 상태 |
+|---|---|---|
+| 회원가입 · 로그인 · 로그아웃 | 이메일 · 비밀번호, Spring Security 세션 로그인 | 예정 |
+| 좋아요 | 로그인한 회원만, 책마다 한 번씩 누르고 취소 | 예정 |
+| 내 정보 | 내 정보, 내가 등록한 책, 내가 좋아요한 책 | 예정 |
 
 ### 공통 · 부가 기능
 
@@ -88,16 +117,113 @@
 | 생성 옵션 | 화질(Low / Medium / High / Auto) 선택, 생성 시 비용 발생 안내(토스트에 대략 비용 표시) |
 | 표지 다운로드 | 상세 페이지에서 표지가 있는 도서의 `[커버 이미지 다운로드]` |
 | 페이지네이션 | 목록을 페이지 단위로 나눠 표시 |
-| 🔥 검색 · 필터 (도전) | 제목 또는 저자 검색, 표지 유무 필터 |
-| 🔥 유효성 강화 (도전) | 길이 제한 및 입력 에러 메시지 표시 |
+| 🔥 검색 · 필터 | 제목 또는 저자 검색, 표지 유무 필터 |
+| 🔥 유효성 강화 | 길이 제한(제목 50 · 저자 20 · 내용 1000자) 및 입력 에러 메시지 표시 |
 
 <br>
 
-## ⚠️ 예외 처리
+## 🗂 ERD (H2)
+
+```
+users 1 ──── N books        (회원이 도서를 등록)
+users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 좋아요)
+```
+
+| 테이블 | 컬럼 | 제약조건 |
+|---|---|---|
+| **users** | `id` BIGINT PK, `email` VARCHAR(100), `password` VARCHAR(100) — BCrypt, `name` VARCHAR(20), `role` ENUM(`USER`, `ADMIN`) 기본 `USER`, `created_at`, `updated_at` (UTC) | `email` UNIQUE, 전부 NOT NULL |
+| **books** | `id` BIGINT PK, `user_id` FK(NULL 허용), `title` VARCHAR(50), `author` VARCHAR(20), `content` VARCHAR(1000), `cover_image_url` CLOB(NULL 허용, Data URL), `created_at`, `updated_at` | `user_id`·`cover_image_url` 외 NOT NULL. 회원 삭제 시 `user_id` → NULL (`ON DELETE SET NULL`), `user_id` 인덱스 |
+| **book_likes** | `id` BIGINT PK, `user_id` FK, `book_id` FK, `created_at` | 전부 NOT NULL. 회원·도서 삭제 시 함께 삭제 (`ON DELETE CASCADE`), `(user_id, book_id)` UNIQUE로 중복 좋아요 방지, `book_id` 인덱스 |
+
+<br>
+
+## 🔌 API 명세
+
+- **Base URL**: `http://localhost:8080`
+- **데이터 형식**: JSON (`Content-Type: application/json`)
+- **인증**: 세션 로그인.
+- **성공 응답**: 데이터를 감싸지 않고 그대로 반환
+- **실패 응답**: HTTP 상태 코드 + 오류 본문(Problem Details: `status`, `detail`, `code`)
+- **인증 필요 표시**: ❌ 누구나 / ⭕ 로그인한 회원만
+
+### 1. 도서 (Book)
+
+| No | 기능명 | Method | URL | 인증 필요 | 요청 파라미터 | 응답 | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B-01 | 도서 목록 조회 | GET | `/books` | ❌ | Query: `page`, `limit` (선택) | `200` 도서 배열 | 페이지네이션은 8권씩 기준 |
+| B-02 | 도서 상세 조회 | GET | `/books/{id}` | ❌ | Path: `id` | `200` 도서 객체 | 없으면 `404` |
+| B-03 | 도서 등록 | POST | `/books` | ⭕ | Body: `title`, `author`, `content`, `coverImageUrl`(선택) | `201` 저장된 도서 객체 | `@Valid` 검증 실패 시 `400`. 등록일·수정일·등록 회원은 서버가 기록 |
+| B-04 | 도서 수정 (부분) | PATCH | `/books/{id}` | ⭕ | Path: `id` / Body: 바꿀 필드만 (`title`, `author`, `content`, `coverImageUrl`) | `200` 수정된 도서 객체 | **null이 아닌 값만 반영.** 없으면 `404`, 검증 실패 `400` |
+| B-05 | 도서 삭제 | DELETE | `/books/{id}` | ⭕ | Path: `id` | `204` 본문 없음 | 없으면 `404` |
+
+### 2. AI 표지 (Cover)
+
+| No | 기능명 | Method | URL | 인증 필요 | 요청 파라미터 | 응답 | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| C-01 | AI 표지 저장 | PATCH | `/books/{id}` | ⭕ | Path: `id` / Body: `coverImageUrl` (Data URL) | `200` 수정된 도서 객체 | **B-04와 같은 API.** 별도 엔드포인트 없음 |
+| C-02 | AI 표지 생성 | POST | OpenAI ¹ | API Key | Body: `model`, `prompt`, `n`, `size`, `quality`, `output_format` | `data[0].b64_json` | **프론트에서 직접 호출.** 백엔드는 API 키를 다루지 않음 |
+
+¹ `https://api.openai.com/v1/images/generations` (API Key는 사용자가 화면에 입력)
+
+### 3. 인증 (Auth)
+
+| No | 기능명 | Method | URL | 인증 필요 | 요청 파라미터 | 응답 | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A-01 | 회원가입 | POST | `/auth/signup` | ❌ | Body: `email`, `password`, `passwordConfirm`, `name` | `201` 회원 정보 (`id`, `email`, `name`) | 이메일 중복 시 `409`, 검증 실패·비밀번호 불일치 시 `400`. 비밀번호는 BCrypt 암호화 저장 |
+| A-02 | 로그인 | POST | `/auth/signin` | ❌ | Body: `email`, `password` | `200` 회원 정보 + 세션 쿠키 | 이메일·비밀번호 불일치 시 `401` |
+| A-03 | 로그아웃 | POST | `/auth/signout` | ⭕ | - | `204` 본문 없음 | 세션 무효화, 쿠키 제거 |
+
+### 4. 좋아요 (Like)
+
+| No | 기능명 | Method | URL | 인증 필요 | 요청 파라미터 | 응답 | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| L-01 | 좋아요 | POST | `/books/{id}/likes` | ⭕ | Path: `id` | `201` 본문 없음 | 책마다 한 번만. 이미 눌렀으면 `409`, 도서 없으면 `404` |
+| L-02 | 좋아요 취소 | DELETE | `/books/{id}/likes` | ⭕ | Path: `id` | `204` 본문 없음 | 누른 적 없으면 `404` |
+
+### 5. 내 정보 (User)
+
+| No | 기능명 | Method | URL | 인증 필요 | 요청 파라미터 | 응답 | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| U-01 | 로그인한 사용자 정보 | GET | `/users/me` | ⭕ | - | `200` `id`, `email`, `name` | 로그인 안 했으면 `401`. 새로고침 후 로그인 상태 확인용 |
+| U-02 | 내가 등록한 도서 | GET | `/users/me/books` | ⭕ | Query: `page`, `limit` (선택) | `200` 도서 배열 |  |
+| U-03 | 내가 좋아요한 도서 | GET | `/users/me/liked-books` | ⭕ | Query: `page`, `limit` (선택) | `200` 도서 배열 |  |
+
+### 6. 오류 응답
+
+| 상황 | 상태 코드 | code | detail 예시 |
+| --- | --- | --- | --- |
+| 입력값 검증 실패 | `400` | `INVALID_INPUT` | 입력값을 다시 확인해 주세요. (+ `fieldErrors`) |
+| 로그인 필요 / 로그인 실패 | `401` | `UNAUTHORIZED` | 로그인이 필요해요. |
+| 도서 없음 | `404` | `BOOK_NOT_FOUND` | 도서를 찾을 수 없어요. |
+| 중복 (이메일, 좋아요) | `409` | `DUPLICATE_EMAIL` / `ALREADY_LIKED` | 이미 사용 중인 이메일이에요. |
+| 서버 오류 | `500` | `INTERNAL_SERVER_ERROR` | 서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요. |
+
+### 응답 예시
+
+```json
+// 성공 — 도서 객체
+{
+  "id": 1,
+  "title": "바다를 건너는 고양이",
+  "author": "김하늘",
+  "content": "항구 마을에 사는 고양이가 먼 섬으로 떠나는 모험 동화",
+  "coverImageUrl": "data:image/webp;base64,...",
+  "createdAt": "2026-12-04T01:00:00Z",
+  "updatedAt": "2026-12-04T01:00:00Z"
+}
+
+// 실패 — 404 · Content-Type: application/problem+json
+{ "type": "about:blank", "title": "Not Found", "status": 404,
+  "detail": "도서를 찾을 수 없어요.", "instance": "/books/99", "code": "BOOK_NOT_FOUND" }
+```
+
+<br>
+
+## ⚠️ 예외 처리 (프론트 화면)
 
 | 상황 | 화면 처리 |
 |---|---|
-| json-server가 꺼져 있음 | 목록에 **"서버에 연결할 수 없습니다"** 표시. 상세·수정은 **"서버에 연결할 수 없어요"** 안내 + `[목록으로 돌아가기]` |
+| 서버가 꺼져 있음 | 목록에 **"서버에 연결할 수 없습니다"** 표시. 상세·수정은 **"서버에 연결할 수 없어요"** 안내 + `[목록으로 돌아가기]` |
 | 등록된 도서가 없음 | **"아직 등록된 도서가 없어요"** 빈 목록 화면 + `[새 도서 등록]` 버튼 |
 | 데이터 불러오는 중 | **"불러오는 중…"** 표시 |
 | API Key가 없거나 틀림 (401) | 표지 생성을 막고 **"API 키가 올바르지 않아요. 키를 다시 확인해 주세요."** 안내 |
@@ -129,8 +255,6 @@
 
 ## 🖼 주요 화면
 
-로컬에서 두 서버를 띄운 뒤 [http://localhost:5173](http://localhost:5173)으로 접속한 화면입니다.
-
 ### 도서 목록 (`/`)
 
 ![도서 목록](docs/screenshots/list.png)
@@ -141,37 +265,25 @@
 
 ![도서 상세](docs/screenshots/detail.png)
 
-표지 · 제목 · 지은이 · 등록일 · 수정일(내용이 바뀐 경우) · 책 소개를 확인해요. [커버 이미지 다운로드] · [수정하기] · [삭제]와, 아래 **AI 표지 만들기** 패널에서 표지를 바로 만들어 저장할 수 있어요. (이 화면은 API 키 입력칸을 비워 둔 상태입니다.)
+표지 · 제목 · 지은이 · 등록일 · 수정일(내용이 바뀐 경우) · 책 소개를 확인해요. [커버 이미지 다운로드] · [수정하기] · [삭제]와, 아래 **AI 표지 만들기** 패널에서 표지를 바로 만들어 저장할 수 있어요.
 
 ### 도서 등록 (`/books/new`)
 
 ![도서 등록](docs/screenshots/create.png)
 
-제목 · 저자 · 내용을 입력하고, 왼쪽 **AI 표지 만들기**에서 OpenAI API 키와 화질을 선택한 뒤 표지를 생성해 저장해요. 이 화면은 API 키 입력칸을 비워 둔 상태입니다.
+제목 · 저자 · 내용을 입력하고, 왼쪽 **AI 표지 만들기**에서 OpenAI API 키와 화질을 선택한 뒤 표지를 생성해 저장해요.
 
 ### 도서 수정 (`/books/:id/edit`)
 
 ![도서 수정](docs/screenshots/edit.png)
 
-기존 제목 · 저자 · 내용 · 표지가 폼에 채워지고, 같은 AI 표지 만들기로 표지를 다시 만들 수 있어요. 이미 저장된 표지에는 미저장 경고가 뜨지 않고, 새로 만든 표지만 저장해야 반영돼요.
+기존 제목 · 저자 · 내용 · 표지가 폼에 채워지고, 같은 AI 표지 만들기로 표지를 다시 만들 수 있어요. 새로 만든 표지만 저장해야 반영돼요.
 
-### 없는 도서 (`/books/:id`)
+### 없는 도서 · 잘못된 경로 · 서버 연결 실패
 
-![없는 도서](docs/screenshots/not-found.png)
-
-존재하지 않는 도서 ID로 상세 페이지에 들어오면 **"도서를 찾을 수 없어요"**와 [목록으로 돌아가기]가 보여요.
-
-### 잘못된 경로
-
-![잘못된 경로](docs/screenshots/page-not-found.png)
-
-없는 주소로 접속하면 **"길을 잃으셨나요?"** 안내가 나와요.
-
-### 서버 연결 실패
-
-![서버 연결 실패](docs/screenshots/server-error.png)
-
-json-server가 꺼져 있으면 목록에 **"서버에 연결할 수 없습니다"**가 표시돼요.
+| 없는 도서 | 잘못된 경로 | 서버 연결 실패 |
+|---|---|---|
+| ![없는 도서](docs/screenshots/not-found.png) | ![잘못된 경로](docs/screenshots/page-not-found.png) | ![서버 연결 실패](docs/screenshots/server-error.png) |
 
 <br>
 
@@ -181,140 +293,38 @@ json-server가 꺼져 있으면 목록에 **"서버에 연결할 수 없습니�
 
 | 단계 | 시나리오 | API |
 |---|---|---|
-| 1. 목록 확인 | 웹에 접속하면 내가 등록한 도서들이 책장 카드로 보이고, 각 카드에 표지 · 제목 · 저자 · 등록일이 표시된다. | `GET /books` |
-| 2. 신규 등록 | `[신규 등록]`을 누르고 제목 · 저자 · 내용을 입력한 뒤 AI 표지를 만들어 저장한다. 입력이 비어 있으면 "제목, 저자, 내용을 모두 입력하세요." 안내가 뜨고 저장되지 않는다. 표지는 선택이라 없이 저장해도 된다. 저장하면 목록에 바로 추가된다. | `POST /books` |
-| 3. 상세 조회 | 카드를 클릭하면 상세 페이지로 이동한다. 표지(없으면 기본 표지), 등록일, 수정일(바뀐 경우), 책 소개가 보인다. | `GET /books/:id` |
-| 4. AI 표지 생성 | 상세 페이지의 **AI 표지 만들기**에 API Key를 입력하고 `[AI 표지 만들기]`(이미 표지가 있으면 `[AI 표지 다시 만들기]`)를 누른다. 제목·저자·내용으로 이미지를 만들고, 상세에서는 바로 저장되어 화면에 반영된다. | `POST` OpenAI Image API → `PATCH /books/:id` |
-| 5. 재생성 | 마음에 안 들면 `[AI 표지 다시 만들기]`를 누른다. 상세에서는 즉시 저장되고, 등록·수정 폼에서는 저장 버튼을 눌러야 반영된다. | `PATCH /books/:id` |
-| 6. 수정 | `[수정하기]`를 누르면 기존 제목·저자·내용·표지가 폼에 채워진다. 내용을 고쳐 저장하면 수정일이 갱신된다. | `PATCH /books/:id` |
-| 7. 삭제 | `[삭제]`를 누르면 "「제목」을(를) 삭제할까요?" 확인창이 뜬다. 확인하면 목록에서 즉시 사라진다. | `DELETE /books/:id` |
-
-<br>
-
-## 🗂 데이터 구조 (db.json)
-
-```json
-{
-  "books": [
-    {
-      "id": 1,
-      "title": "별빛 아래의 서점",
-      "author": "홍길동",
-      "content": "작은 마을 서점의 1년을 담은 에세이",
-      "coverImageUrl": "",
-      "createdAt": "2026-11-20T09:00:00.000Z",
-      "updatedAt": "2026-11-20T09:00:00.000Z"
-    }
-  ]
-}
-```
-
-| 필드 | 타입 | 설명 |
-|---|---|---|
-| `id` | number 또는 string | 도서 식별자 (json-server 자동 부여) |
-| `title` | string | 도서 제목 (필수) |
-| `author` | string | 저자 (필수) |
-| `content` | string | 도서 내용 (필수, AI 표지 프롬프트에 활용) |
-| `coverImageUrl` | string | 표지 이미지 Data URL (선택, 없으면 `""`) |
-| `createdAt` | string | 등록일 · 작성일 (ISO 8601) |
-| `updatedAt` | string | 수정일 (ISO 8601) |
-
-<br>
-
-## 🔌 API 명세
-
-### json-server — `http://localhost:3000`
-
-| 기능 | Method | Endpoint | Request Body | 성공 응답 | 시나리오 |
-|---|---|---|---|---|---|
-| 목록 조회 | `GET` | `/books` | - | `200` 도서 배열 | 1 |
-| 상세 조회 | `GET` | `/books/:id` | - | `200` 도서 객체 (없으면 `404`) | 3 |
-| 도서 등록 | `POST` | `/books` | `{ title, author, content, coverImageUrl, createdAt, updatedAt }` | `201` 생성된 도서 (id 포함) | 2 |
-| 표지 저장 | `PATCH` | `/books/:id` | `{ coverImageUrl }` | `200` 수정된 도서 | 5 |
-| 도서 수정 | `PATCH` | `/books/:id` | 변경된 필드 + `updatedAt` | `200` 수정된 도서 | 6 |
-| 도서 삭제 | `DELETE` | `/books/:id` | - | `200` | 7 |
-
-> 수정 · 표지 저장은 교안대로 바뀐 필드만 보내는 `PATCH`를 사용합니다.
-
-### OpenAI Image API — 시나리오 4
-
-| 항목 | 값 |
-|---|---|
-| Method | `POST` |
-| URL | `https://api.openai.com/v1/images/generations` |
-| Headers | `Content-Type: application/json`, `Authorization: Bearer {API_KEY}` |
-| Body | `model: "gpt-image-2"`, `prompt`, `n: 1`, `size: "1024x1536"`, `quality`, `output_format: "webp"`, `output_compression: 20` |
-| Response | `data[0].b64_json` → `data:image/webp;base64,{b64_json}` 로 변환 |
-| 에러 | `401` API Key 확인 · `429` 잠시 후 재시도 |
+| 1. 목록 확인 | 웹에 접속하면 등록된 도서들이 책장 카드로 보이고, 각 카드에 표지 · 제목 · 저자 · 등록일이 표시된다. | `GET /books` |
+| 2. 신규 등록 | `[신규 등록]`을 누르고 제목 · 저자 · 내용을 입력해 저장한다. 입력이 비어 있으면 저장되지 않는다. 표지는 선택이다. | `POST /books` |
+| 3. 상세 조회 | 카드를 클릭하면 상세 페이지로 이동한다. | `GET /books/{id}` |
+| 4. AI 표지 생성 | 상세의 **AI 표지 만들기**에 API Key를 입력하고 표지를 만든다. 상세에서는 바로 저장되어 화면에 반영된다. | OpenAI Image API → `PATCH /books/{id}` |
+| 5. 재생성 | 마음에 안 들면 `[AI 표지 다시 만들기]`를 누른다. | `PATCH /books/{id}` |
+| 6. 수정 | `[수정하기]`를 누르면 기존 값이 폼에 채워진다. 고쳐 저장하면 수정일이 갱신된다. | `PATCH /books/{id}` |
+| 7. 삭제 | `[삭제]`를 누르고 확인하면 목록에서 즉시 사라진다. | `DELETE /books/{id}` |
 
 <br>
 
 ## 🚀 실행 방법
 
-### 준비물
-
-- **Node.js 22** (GitHub Actions CI와 동일한 버전, 22 이상을 권장합니다)
-- npm, Git
-
-### 로컬에서 실행하기
+**1. 백엔드** (`backend/`, JDK 17)
 
 ```bash
-# 1. 저장소 클론
-git clone https://github.com/koel5696/kt-aivle-mp4-team6.git
-cd kt-aivle-mp4-team6
+cd backend
+cp .env.example .env      # Windows: Copy-Item .env.example .env
+./gradlew bootRun         # Windows: .\gradlew.bat bootRun  → http://localhost:8080
+```
 
-# 2. 패키지 설치 (json-server 0.17.4 포함, 전역 설치 불필요)
+- IntelliJ에서는 `backend` 폴더를 열고 `BookappApplication`을 실행해도 됩니다.
+- H2 콘솔: `http://localhost:8080/h2-console` (JDBC URL · 계정은 `.env` 값)
+
+**2. 프론트엔드** (저장소 루트, Node.js 22)
+
+```bash
 npm install
-
-# 3. json-server 실행 (터미널 1)
-npm run server   # = json-server --watch db.json --port 3000
-# → http://localhost:3000/books
-
-# 4. React 개발 서버 실행 (터미널 2)
-npm run dev
-# → http://localhost:5173
+npm run dev               # → http://localhost:5173
 ```
 
-브라우저에서 [http://localhost:5173](http://localhost:5173)을 엽니다. 두 서버를 **동시에** 실행해야 도서 데이터가 보여요.
-
-> ⚠️ 명령을 반드시 **프로젝트 폴더**(`kt-aivle-mp4-team6`)에서 실행하세요. 다른 폴더에서 `json-server`를 실행하면 기본 예시 `db.json`이 새로 만들어지고, 이 프로젝트의 도서 데이터가 보이지 않습니다.
-> ⚠️ OpenAI API Key는 화면의 입력창에 직접 입력하며, 코드나 GitHub에 절대 올리지 않습니다.
-> 💡 Windows PowerShell에서 `npm` 실행이 보안 오류로 막히면 `npm.cmd install`, `npm.cmd run server`, `npm.cmd run dev`처럼 `npm.cmd`로 실행합니다.
-
-### AI 표지 생성
-
-- **상세**(`/books/:id`) · **등록**(`/books/new`) · **수정**(`/books/:id/edit`) 화면의 **AI 표지 만들기**에서 OpenAI API 키를 입력합니다.
-- 입력칸은 `password` 타입이며, 키는 코드나 브라우저에 저장되지 않습니다.
-- 화질은 Low(빠름) / Medium(보통) / High(느림) / Auto(자동) 중에서 선택할 수 있습니다.
-- 생성할 때마다 OpenAI 요금이 발생합니다. 화면 안내를 확인하고, 생성이 끝나면 토스트에 대략적인 비용이 표시됩니다.
-- 제목 · 저자 · 내용을 먼저 입력한 뒤 [AI 표지 만들기](표지가 있으면 [AI 표지 다시 만들기])를 누르세요.
-- **상세 페이지**에서는 생성 즉시 저장됩니다. **등록 · 수정 폼**에서는 미리보기만 붙고, 저장 버튼을 눌러야 반영됩니다.
-- **새 도서를 등록할 때는 표지를 만든 다음에 저장할 수 있습니다.**
-
-### 표지 다운로드
-
-- 상세 페이지에서 표지가 있는 도서만 [커버 이미지 다운로드] 버튼이 활성화됩니다. 표지가 없으면 버튼이 비활성화됩니다.
-
-### 문제가 생겼을 때
-
-**포트 3000이 이미 사용 중일 때**
-
-```bash
-lsof -i :3000
-kill <PID>
-```
-
-프로세스를 종료한 뒤 다시 `npm run server`를 실행합니다.
-
-**전역 json-server를 사용하지 마세요**
-
-`npm install -g json-server`로 설치한 전역 버전은 프로젝트의 **0.17.4**와 다를 수 있습니다. 버전이 다르면 표지 이미지가 저장되거나 불러와지지 않을 수 있으니, 반드시 `npm run server` 또는 `npx json-server@0.17.4 --watch db.json --port 3000`을 사용하세요.
-
-### Vercel 배포본 사용 시
-
-- 배포본은 화면(프론트엔드)만 올라가 있고, 데이터는 브라우저에서 **내 PC의 `http://localhost:3000`(json-server)** 으로 요청합니다.
-- 따라서 배포본을 열기 전에 로컬에서 `npm run server`를 실행해 두어야 하며, Chrome의 "이 기기의 다른 앱 및 서비스에 액세스" 권한 요청에서 **허용**을 눌러야 합니다.
-- 데이터는 각자 PC의 `db.json`에 저장되므로 팀원끼리 공유되지 않습니다.
+- 루트 `.env`에 `VITE_API_BASE=http://localhost:8080`을 넣어 백엔드와 연결합니다.
+- OpenAI API Key는 화면의 AI 표지 만들기 칸에 직접 입력합니다. (코드 · GitHub에 올리지 않음)
 
 <br>
 
@@ -322,61 +332,71 @@ kill <PID>
 
 ```
 kt-aivle-mp4-team6/
-├── .github/               # 이슈 · PR 템플릿, CI 워크플로우
-├── docs/screenshots/      # README 주요 화면 스크린샷
-├── db.json                # json-server 데이터
-├── index.html
+├── .github/                  # 이슈 · PR 템플릿, CI (ci-frontend.yml · ci-backend.yml)
+├── docs/screenshots/         # README 주요 화면 스크린샷
+│
+├── backend/                  # ── 백엔드 (Spring Boot) · 개발 규칙은 backend/README.md ──
+│   ├── build.gradle
+│   ├── .env.example          # 환경변수 예시 (.env는 커밋 X)
+│   └── src/main/
+│       ├── java/com/aivle/bookapp/
+│       │   ├── BookappApplication.java
+│       │   ├── domain/          # 엔티티 (Book)
+│       │   ├── repository/      # BookRepository
+│       │   ├── service/ · controller/ · dto/   # (추가 예정)
+│       │   └── global/
+│       │       ├── config/      # WebConfig(CORS), SecurityConfig, JpaConfig
+│       │       ├── entity/      # BaseEntity (등록일 · 수정일)
+│       │       ├── exception/   # ErrorCode, CommonErrorCode
+│       │       └── logging/     # RequestLoggingFilter
+│       └── resources/application.yaml
+│
+├── index.html                # ── 프론트엔드 (React) ──
 ├── package.json
 ├── vite.config.js
 ├── vercel.json
-├── public/
-│   ├── favicon.png        # 파비콘
-│   └── logo.png           # 헤더 로고
+├── public/                   # 파비콘, 로고
 └── src/
-    ├── App.jsx            # 라우터 설정
-    ├── main.jsx           # BrowserRouter 적용
-    ├── index.css          # 공통 스타일
-    ├── api/
-    │   ├── books.js       # API_BASE, GET / POST / PATCH / DELETE
-    │   ├── images.js      # 표지 업로드(PATCH) · 다운로드
-    │   └── openai.js      # GPT Image API 호출
-    ├── components/
-    │   ├── Header.jsx     # 로고 + 네비게이션
-    │   ├── Footer.jsx
-    │   ├── BookCard.jsx   # 목록 카드
-    │   ├── BookForm.jsx   # 등록 · 수정 공통 폼
-    │   ├── CoverGenerator.jsx  # AI 표지 만들기 패널
-    │   ├── Pagination.jsx
-    │   └── ToastProvider.jsx
+    ├── App.jsx · main.jsx · index.css
+    ├── api/                  # books.js(API_BASE, CRUD) · images.js · openai.js
+    ├── components/           # Header, Footer, BookCard, BookForm, CoverGenerator, Pagination, ToastProvider
     ├── constants/http.js
     ├── contexts/ToastContext.js
-    ├── hooks/
-    │   ├── useBook.js
-    │   └── useBookOpenEffect.js
-    ├── styles/            # 페이지 · 컴포넌트 CSS
-    └── pages/
-        ├── BookList.jsx   # 목록 (GET /books)
-        ├── BookDetail.jsx # 상세 · 삭제 · AI 표지 (GET · PATCH · DELETE)
-        ├── BookCreate.jsx # 등록 폼 (POST /books)
-        ├── BookEdit.jsx   # 수정 폼 (PATCH /books/:id)
-        └── NotFound.jsx   # 없는 도서 · 잘못된 경로 · 서버 오류
+    ├── hooks/                # useBook, useBookOpenEffect
+    ├── styles/
+    └── pages/                # BookList, BookDetail, BookCreate, BookEdit, NotFound
 ```
 
 <br>
 
-## 📅 개발 일정
+## 🧩 미션별 구현 내용
 
-| 일차 | 목표 | 주요 작업 | 진행 상황 |
-|---|---|---|---|
-| Day 1 | 기획 + 뼈대 | 요구사항 · db.json · UI 스케치, Vite + json-server 세팅, Mock 렌더링 | ✅ 완료 |
-| Day 2 | CRUD 완성 | GET 조회 연동, POST / PATCH / DELETE 연동, 폼 상태관리 | ✅ 완료 |
-| Day 3 | AI + 발표 | GPT Image 연동, 표지 저장, 에러 처리, README 정리 | ✅ 완료 |
+| 미션 | 구현 내용 |
+|---|---|
+| 1. 기획 · 설계 | 4차 프론트의 `db.json` 구조와 fetch 호출 방식을 분석해 ERD · API 명세 작성, R&R 확정 |
+| 2. 환경설정 · 골격 | Spring Boot 프로젝트(`com.aivle.bookapp`) 생성, H2 · `.env` 설정, CORS(`WebConfig`), Security 기본 설정, `Book` 엔티티 · `BookRepository` 생성 |
+| 3. 조회 API | `GET /books`, `GET /books/{id}` → Postman 테스트 → 프론트 1차 연동 |
+| 4. 등록 · 수정 · 삭제 | `@Valid` 검증, `POST`(201) · `PATCH`(부분 수정) · `DELETE`(204) |
+| 5. 예외 · 트랜잭션 | `BookNotFoundException`, CUD는 `@Transactional`, 조회는 `readOnly = true` |
+| 6. 전역 예외 처리 | `@RestControllerAdvice`로 404 · 400을 Problem Details 형식으로 응답 |
+| 7. AI 표지 흐름 | React → OpenAI → React → `PATCH /books/{id}`로 `coverImageUrl` 저장 |
+
+<br>
+
+## 🧯 트러블슈팅
+
+| 문제 | 원인 | 해결 |
+|---|---|---|
+| 표지 이미지가 db.json에 저장되지 않음 (4차) | 교안의 전역 설치 명령으로 받은 json-server(1.0 베타)가 프로젝트 버전(0.17.4)과 달라 저장이 막힌 것으로 추정. 버전을 맞춰도 표지 한 장이 약 3.4MB라 데이터가 너무 무거움 | 프로젝트 버전(`npm run server`)으로 통일하고, 요청 옵션을 PNG → WebP · 압축률 20으로 바꿔 한 장을 100KB 수준으로 줄임 |
+| Vercel 배포본에서 상세 주소로 바로 들어가면 404 (4차) | SPA는 `index.html` 하나로 동작하는데 서버가 `/books/12` 파일을 찾음 | `vercel.json`에 rewrite 추가 |
+| 잘못된 API 키인데 "네트워크 오류"로 안내 (4차) | 오류 응답에 CORS 헤더가 없어 브라우저가 상태 코드를 가림 | 오프라인일 때만 네트워크 오류, 아니면 API 키 확인 안내 |
 
 <br>
 
 ## 🤝 협업 규칙
 
-- 기능별 브랜치에서 작업: `feat/list`, `feat/detail`, `feat/form`, `feat/ai-cover` …
-- PR 생성 → 검토 담당(박시온) 확인 후 `main`에 merge
+- 기능별 브랜치에서 작업 후 PR → 리뷰 → `main`에 merge
+- 브랜치 이름: 백엔드 `feat/be-...`, 프론트 `feat/fe-...` (예: `feat/be-book-entity`, `feat/fe-login`)
 - 커밋 메시지: `feat:` 기능 추가 / `fix:` 버그 수정 / `refactor:` 동작 변경 없는 코드 개선 / `style:` 스타일 / `docs:` 문서 / `chore:` 설정 · 기타
-- `node_modules`, `.env`는 커밋 금지 (`.gitignore` 확인)
+- CI: 프론트 변경은 lint · build, 백엔드 변경은 Gradle build · test가 PR에서 자동 실행
+- 커밋 금지: `node_modules`, `.env`, `backend/data/`(H2 DB 파일)

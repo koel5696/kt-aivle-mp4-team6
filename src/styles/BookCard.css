@@ -12,7 +12,7 @@
 }
 
 .book-card:focus-visible {
-  outline: 2px solid #8a6d3b;
+  outline: 2px solid var(--accent);
   outline-offset: 6px;
 }
 
@@ -133,7 +133,7 @@
   flex-direction: column;
   gap: 3px;
 
-  background: #fffdf8;
+  background: var(--surface-warm);
   border-top: 3px solid #b08b5a;
   border-radius: 0 0 4px 4px;
   box-shadow: 0 3px 6px rgba(60, 40, 20, 0.12);
@@ -152,7 +152,7 @@
 
 .book-card-tag span {
   font-size: 11px;
-  color: #8a7868;
+  color: var(--text-subtle);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -160,7 +160,7 @@
 
 .book-card:hover .book-card-tag,
 .book-card:focus-visible .book-card-tag {
-  border-top-color: #7a5634;
+  border-top-color: var(--accent-hover);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -205,7 +205,7 @@
       transparent calc(100% - 2px)
     ),
     #fbf6ec;
-  color: #5e4d3d;
+  color: var(--text-warm);
 }
 .book-card-pages-title {
   font-size: 15px;
@@ -217,7 +217,7 @@
 }
 .book-card-pages-author {
   font-size: 11px;
-  color: #8a7868;
+  color: var(--text-subtle);
   opacity: 0;
   transition: opacity 300ms ease 300ms;
 }
