@@ -1,0 +1,86 @@
+.mypage {
+  max-width: var(--container-width);
+  padding: 32px 16px;
+}
+
+.mypage-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  background: var(--surface-warm);
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius-lg);
+}
+
+.mypage-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mypage-name {
+  margin: 0;
+  font-size: 20px;
+  color: var(--text-warm);
+}
+
+.mypage-email {
+  margin: 4px 0 0;
+  color: var(--text-subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mypage-logout {
+  flex: none;
+  padding: 8px 16px;
+  font: inherit;
+  color: var(--text-label);
+  background: var(--surface);
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.mypage-logout:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.mypage-tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 32px;
+  border-bottom: 1px solid var(--border-warm);
+}
+
+.mypage-tab {
+  padding: 10px 20px;
+  margin-bottom: -1px;
+  font: inherit;
+  color: var(--text-subtle);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.mypage-tab:hover {
+  color: var(--accent-hover);
+}
+
+.mypage-tab.is-active {
+  color: var(--accent);
+  font-weight: 700;
+  border-bottom-color: var(--accent);
+}
+
+.mypage-panel {
+  padding-top: 24px;
+}
+
+.mypage-status {
+  text-align: center;
+  color: var(--muted);
+}
