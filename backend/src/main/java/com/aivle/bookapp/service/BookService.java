@@ -4,6 +4,7 @@ import com.aivle.bookapp.global.exception.BookNotFoundException;
 import com.aivle.bookapp.global.exception.CommonErrorCode;
 import com.aivle.bookapp.repository.BookLikeRepository;
 import com.aivle.bookapp.repository.BookRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +16,7 @@ import com.aivle.bookapp.domain.Book;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 @Transactional
 public class BookService{
     private final BookRepository bookRepository;
