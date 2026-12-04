@@ -1,6 +1,4 @@
-import { useState } from 'react'
-import { generateCoverImage } from '../api/openai.js'
-import { useToast } from '../../../shared/contexts/ToastContext.js'
+import useCoverGenerator from '../hooks/useCoverGenerator.js'
 import '../styles/CoverGenerator.css'
 
 // AI 표지 만들기 패널 (상세 · 등록 · 수정 화면 공통)
@@ -17,48 +15,22 @@ export default function CoverGenerator({
   disabled = false,
   stacked = false,
 }) {
-  const toast = useToast()
-  const [apiKey, setApiKey] = useState('')
-  const [quality, setQuality] = useState('low')
-  const [isGenerating, setIsGenerating] = useState(false)
-  const [error, setError] = useState(null)
-
-  function setBusy(busy) {
-    setIsGenerating(busy)
-    onBusyChange?.(busy)
-  }
-
-  async function handleGenerate() {
-    const key = apiKey.trim()
-    if (!key) {
-      setError('API 키를 입력해 주세요.')
-      return
-    }
-    if (!title.trim() || !author.trim() || !content.trim()) {
-      setError('제목, 저자, 내용을 먼저 입력해 주세요.')
-      return
-    }
-
-    setBusy(true)
-    setError(null)
-    try {
-      const data = await generateCoverImage({
-        apiKey: key,
-        quality,
-        title: title.trim(),
-        author: author.trim(),
-        content: content.trim(),
-      })
-      await onGenerated(data.imageUrl)
-      setApiKey('')
-      toast.success(`${successMessage} (비용: 약 $${data.cost.toFixed(4)})`)
-    } catch (err) {
-      // 실패하면 입력한 키는 그대로 두어 바로 고칠 수 있게 함
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
+  const {
+    apiKey,
+    changeApiKey,
+    quality,
+    setQuality,
+    isGenerating,
+    error,
+    generate,
+  } = useCoverGenerator({
+    title,
+    author,
+    content,
+    onGenerated,
+    onBusyChange,
+    successMessage,
+  })
 
   const locked = disabled || isGenerating
 
@@ -77,10 +49,7 @@ export default function CoverGenerator({
             placeholder="sk-..."
             autoComplete="off"
             value={apiKey}
-            onChange={(event) => {
-              setApiKey(event.target.value)
-              if (error) setError(null)
-            }}
+            onChange={(event) => changeApiKey(event.target.value)}
             disabled={locked}
             aria-invalid={error ? true : undefined}
           />
@@ -110,7 +79,7 @@ export default function CoverGenerator({
       <button
         className="btn btn-primary cover-gen-submit"
         type="button"
-        onClick={handleGenerate}
+        onClick={generate}
         disabled={locked}
       >
         {isGenerating
