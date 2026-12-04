@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useToast } from '../contexts/ToastContext.js'
+import { useToast } from '../../../shared/contexts/ToastContext.js'
 import '../styles/LoginModal.css'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
