@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useToast } from '../../../shared/contexts/ToastContext.js'
+import useModalBehavior from '../../../shared/hooks/useModalBehavior.js'
 import '../styles/LoginModal.css'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -11,19 +12,8 @@ export default function LoginModal({ onClose }) {
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
-  // ESC로 닫기 + 모달이 열린 동안 배경 스크롤 방지
-  useEffect(() => {
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = prevOverflow
-    }
-  }, [onClose])
+  useModalBehavior(onClose)
+
 
   async function handleSubmit(event) {
     event.preventDefault()
