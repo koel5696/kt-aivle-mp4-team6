@@ -1,32 +1,21 @@
-#root {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-#root > main {
-  flex: 1;
-  width: 100%;
-}
-
 .footer {
   margin-top: 32px;
   border-top: 1px solid var(--border);
-  background: #fff;
+  background: var(--surface);
 }
 
 .footer-inner {
-  max-width: 1080px;
+  max-width: var(--container-width);
   margin: 0 auto;
   padding: 20px 12px;
   text-align: center;
-  color: #888;
+  color: var(--muted);
   font-size: 14px;
 }
 
 .footer-brand {
   font-weight: 700;
-  color: #333;
+  color: var(--text);
   margin-bottom: 4px;
 }
 
