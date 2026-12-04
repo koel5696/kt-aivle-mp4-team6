@@ -2,6 +2,7 @@ package com.aivle.bookapp.service;
 
 import com.aivle.bookapp.global.exception.BookNotFoundException;
 import com.aivle.bookapp.global.exception.CommonErrorCode;
+import com.aivle.bookapp.repository.BookLikeRepository;
 import com.aivle.bookapp.repository.BookRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -17,6 +18,7 @@ import java.util.List;
 @Transactional
 public class BookService{
     private final BookRepository bookRepository;
+    private final BookLikeRepository bookLikeRepository;
 
     //B-01 도서 목록 조회
     @Transactional(readOnly=true)
@@ -59,9 +61,11 @@ public class BookService{
 
     // B-05 도서 삭제
     public void deleteById(Long id){
+        Book book = bookRepository.findById(id).orElseThrow(()->new BookNotFoundException(CommonErrorCode.BOOK_NOT_FOUND));
+
+        bookLikeRepository.deleteByBook(book);
         bookRepository.deleteById(id);
     }
-
 
     // 도서 검색
     @Transactional(readOnly=true)
