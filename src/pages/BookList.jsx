@@ -149,7 +149,7 @@ export default function BookList() {
     <section className="book-list-section">
       <div className="page-title">
         <div className="page-title-text">
-          <span className="page-title-eyebrow">WALKING LIBRARY</span>
+          <span className="page-title-eyebrow">WRITER'S WALK</span>
           <h2>나의 책장</h2>
           {!loading && !error && books.length > 0 && (
             <p className="page-title-count">

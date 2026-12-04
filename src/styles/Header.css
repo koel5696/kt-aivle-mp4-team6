@@ -26,8 +26,7 @@
   transform: translateY(-2px);
 }
 .logo-img {
-  width: 40px;
-  height: 40px;
+  width: 52px;
 }
 
 .nav { 
@@ -60,8 +59,7 @@
     font-size: 18px;
   }
   .logo-img {
-    width: 32px;
-    height: 32px;
+    width: 48px;
   }
 }
 /* 책 펼침 효과 켜기/끄기 스위치 */
