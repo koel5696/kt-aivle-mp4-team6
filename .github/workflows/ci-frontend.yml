@@ -1,11 +1,17 @@
-name: CI
+name: CI · Frontend
 
+# 프론트(저장소 루트의 React) 변경이 있을 때만 실행
+# backend/ 만 바뀐 PR에서는 건너뜀
 on:
   pull_request:
     branches: [ main ]
+    paths-ignore:
+      - 'backend/**'
+      - '.github/workflows/ci-backend.yml'
 
 jobs:
   build:
+    name: Frontend lint · build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
