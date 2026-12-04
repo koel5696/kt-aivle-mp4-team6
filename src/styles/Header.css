@@ -54,6 +54,27 @@
   border-radius: 2px;
 }
 
+.nav-login {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 160ms ease, transform 160ms ease;
+}
+.nav-login:hover,
+.nav-login:focus-visible {
+  color: var(--text-subtle);
+  transform: translateY(-2px);
+}
+.nav-login:focus-visible {
+  outline: 2px solid var(--text-subtle);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
 @media (max-width: 599px) {
   .logo {
     font-size: 18px;
