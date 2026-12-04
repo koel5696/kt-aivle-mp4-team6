@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: bookapp
+  config:
+    import: optional:file:.env[.properties]   # 로컬 값은 .env에서 (커밋 금지, 예시는 .env.example)
+
+  # ── DB: H2 ──
+  # 기본은 파일 모드(./data/bookdb). .env의 DB_URL로 바꿀 수 있다.
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:./data/bookdb}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+
+  h2:
+    console:
+      enabled: true          # http://localhost:8080/h2-console
+      path: /h2-console
+
+  jpa:
+    open-in-view: false      # DB 연결을 요청 끝까지 붙잡지 않게 (실무 권장)
+    hibernate:
+      ddl-auto: update       # update: 데이터 유지 / create: 실행마다 초기화(교안 기본)
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC     # 등록일 · 수정일(Instant)을 UTC로 저장
+
+server:
+  port: 8080                 # 교안 기준
+  servlet:
+    session:
+      timeout: 30m           # 세션 로그인 유지 시간
+
+app:
+  cors:
+    allowed-origins: ${FRONTEND_ORIGIN:http://localhost:5173}   # .env의 FRONTEND_ORIGIN (쉼표로 여러 개)
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"   # 모든 로그에 요청 ID 표시 (RequestLoggingFilter)
