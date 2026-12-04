@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createBook } from '../api/books.js'
+import useBookForm from '../hooks/useBookForm.js'
 import BookForm from '../components/BookForm.jsx'
 import { useToast } from '../../../shared/contexts/ToastContext.js'
 import '../styles/BookForm.css'
@@ -8,27 +8,13 @@ import '../styles/BookForm.css'
 export default function BookCreate() {
   const navigate = useNavigate()
   const toast = useToast()
-  const [form, setForm] = useState({
-    title: '',
-    author: '',
-    content: '',
-    coverImageUrl: '',
-  })
-  const [error, setError] = useState(null)
-  const [submitting, setSubmitting] = useState(false)
+  const { form, setForm, error, setError, submitting, setSubmitting, validate } =
+    useBookForm({ title: '', author: '', content: '', coverImageUrl: '' })
 
   async function handleSubmit(event) {
     event.preventDefault()
-    const next = {
-      ...form,
-      title: form.title.trim(),
-      author: form.author.trim(),
-      content: form.content.trim(),
-    }
-    if (!next.title || !next.author || !next.content) {
-      setError('제목, 저자, 내용을 모두 입력하세요.')
-      return
-    }
+    const next = validate()
+    if (!next) return
 
     setSubmitting(true)
     setError(null)
