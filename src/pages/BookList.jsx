@@ -1,50 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { getBooks } from '../api/books.js'
-import BookCard from '../components/BookCard.jsx'
-import Pagination from '../components/Pagination.jsx'
+import BookShelf from '../components/BookShelf.jsx'
 import '../styles/BookList.css'
 import useBookOpenEffect from '../hooks/useBookOpenEffect.js'
-
-function getColumns() {
-  if (typeof window === 'undefined') return 4
-  if (window.matchMedia('(max-width: 599px)').matches) return 2
-  if (window.matchMedia('(max-width: 1023px)').matches) return 3
-  return 4
-}
-
-function useColumns() {
-  const [columns, setColumns] = useState(getColumns)
-
-  useEffect(() => {
-    const queries = [
-      window.matchMedia('(max-width: 599px)'),
-      window.matchMedia('(max-width: 1023px)'),
-    ]
-    const update = () => setColumns(getColumns())
-
-    queries.forEach((query) => query.addEventListener('change', update))
-    update()
-
-    return () => {
-      queries.forEach((query) => query.removeEventListener('change', update))
-    }
-  }, [])
-
-  return columns
-}
-
-function getPageSize(columns) {
-  return columns === 4 ? 8 : 6
-}
-
-function chunk(items, size) {
-  const result = []
-  for (let index = 0; index < items.length; index += size) {
-    result.push(items.slice(index, index + size))
-  }
-  return result
-}
 
 function getTimestamp(book) {
   const value = book.updatedAt || book.createdAt
@@ -53,11 +12,7 @@ function getTimestamp(book) {
 }
 
 export default function BookList() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const page = Math.max(1, Number.parseInt(searchParams.get('page'), 10) || 1)
-
-  const columns = useColumns()
-  const pageSize = getPageSize(columns)
+  const [, setSearchParams] = useSearchParams()
 
   const [effectOn, setEffectOn] = useBookOpenEffect()
 
@@ -115,22 +70,6 @@ export default function BookList() {
       .sort((a, b) => getTimestamp(b) - getTimestamp(a))
   }, [books, appliedQuery, appliedCoverFilter])
 
-  const totalPages = Math.ceil(filteredBooks.length / pageSize)
-  const currentPage = Math.min(page, Math.max(1, totalPages))
-  const visibleBooks = filteredBooks.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
-  )
-
-  useEffect(() => {
-    if (!loading && !error && page !== currentPage) {
-      setSearchParams(
-        currentPage === 1 ? {} : { page: String(currentPage) },
-        { replace: true }
-      )
-    }
-  }, [loading, error, page, currentPage, setSearchParams])
-
   function handleSearch(event) {
     event.preventDefault()
     const value = event.currentTarget.elements.namedItem('book-query').value
@@ -140,13 +79,6 @@ export default function BookList() {
     setAppliedCoverFilter(selectedCoverFilter)
     setSearchParams({}, { replace: true })
   }
-
-  function handlePageChange(next) {
-    setSearchParams(next === 1 ? {} : { page: String(next) })
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  const shelves = chunk(visibleBooks, columns)
 
   return (
     <section className="book-list-section">
@@ -232,37 +164,10 @@ export default function BookList() {
       )}
 
       {!loading && !error && books.length > 0 && (
-        <>
-          <div className="book-grid">
-            {(shelves.length > 0 ? shelves : [[]]).map(
-              (shelfBooks, shelfIndex) => (
-                <div
-                  className={`book-shelf${
-                    filteredBooks.length === 0 ? ' book-shelf--empty' : ''
-                  }`}
-                  key={shelfIndex}
-                >
-                  {shelfBooks.map((book) => (
-                    <BookCard key={book.id} book={book} />
-                  ))}
-                  {filteredBooks.length === 0 && shelfIndex === 0 && (
-                    <p className="book-list-empty-result" role="status">
-                      검색 조건에 맞는 도서가 없어요
-                    </p>
-                  )}
-                </div>
-              )
-            )}
-          </div>
-
-          {totalPages > 1 && (
-            <Pagination
-              page={currentPage}
-              totalPages={totalPages}
-              onChange={handlePageChange}
-            />
-          )}
-        </>
+        <BookShelf
+          books={filteredBooks}
+          emptyMessage="검색 조건에 맞는 도서가 없어요"
+        />
       )}
     </section>
   )
