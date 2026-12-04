@@ -161,7 +161,9 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 | No | 기능명 | Method | URL | 인증 필요 | 요청 파라미터 | 응답 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | C-01 | AI 표지 저장 | PATCH | `/books/{id}` | ⭕ | Path: `id` / Body: `coverImageUrl` (Data URL) | `200` 수정된 도서 객체 | **B-04와 같은 API.** 별도 엔드포인트 없음 |
-| C-02 | AI 표지 생성 | POST | `https://api.openai.com/v1/images/generations` | API Key (사용자 입력) | Body: `model`, `prompt`, `n`, `size`, `quality`, `output_format` | `data[0].b64_json` | **프론트에서 직접 호출.** 백엔드는 API 키를 다루지 않음 |
+| C-02 | AI 표지 생성 | POST | OpenAI ¹ | API Key | Body: `model`, `prompt`, `n`, `size`, `quality`, `output_format` | `data[0].b64_json` | **프론트에서 직접 호출.** 백엔드는 API 키를 다루지 않음 |
+
+¹ `https://api.openai.com/v1/images/generations` (API Key는 사용자가 화면에 입력)
 
 ### 3. 인증 (Auth)
 
