@@ -1,5 +1,4 @@
 import { Link, NavLink } from 'react-router-dom'
-import LoginModal from './LoginModal.jsx'
 import '../styles/Header.css'
 
 // C-01 공통 레이아웃: 로고 + 네비게이션
