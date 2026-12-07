@@ -3,9 +3,10 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import LoginModal from '../../features/auth/components/LoginModal.jsx'
 import './styles/Header.css'
 
-// C-01 공통 레이아웃: 로고 + 네비게이션
 export default function Header() {
   const [loginOpen, setLoginOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+
   const closeLogin = useCallback(() => setLoginOpen(false), [])
 
   const navigate = useNavigate()
@@ -20,6 +21,10 @@ export default function Header() {
   // 로그인X: 도서 목록 / 로그인 / 회원가입
   // 로그인O: 도서 목록 / 신규 등록 / 프로필아이콘(마이페이지)
 
+  function closeMenu() {
+    setMenuOpen(false)
+  }
+
   return (
     <header className="header">
       <div className="container header-inner">
@@ -27,17 +32,59 @@ export default function Header() {
           <img src="/logo.png" alt="logo" className="logo-img" />
           <span>작가의 산책</span>
         </Link>
-        <nav className="nav">
-          <NavLink to="/" end>도서 목록</NavLink>
-          <NavLink to="/books/new">신규 등록</NavLink>
-          <button type="button" className="nav-login" onClick={() => setLoginOpen(true)}>
+
+        <button
+          type="button"
+          className={`hamburger ${menuOpen ? 'active' : ''}`}
+          onClick={() => setMenuOpen(prev => !prev)}
+          aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'}
+          aria-expanded={menuOpen}
+          aria-controls="header-nav"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav
+          id="header-nav"
+          className={`nav ${menuOpen ? 'open' : ''}`}
+        >
+          <NavLink to="/" end onClick={closeMenu}>
+            도서 목록
+          </NavLink>
+
+          <NavLink to="/books/new" onClick={closeMenu}>
+            신규 등록
+          </NavLink>
+
+          <button
+            type="button"
+            className="nav-login"
+            onClick={() => {
+              closeMenu()
+              setLoginOpen(true)
+            }}
+          >
             로그인
           </button>
-          <NavLink to="/signup">회원가입</NavLink>
-          <NavLink to="/mypage">마이페이지</NavLink>
+
+          <NavLink to="/signup" onClick={closeMenu}>
+            회원가입
+          </NavLink>
+
+          <NavLink to="/mypage" onClick={closeMenu}>
+            마이페이지
+          </NavLink>
         </nav>
       </div>
-      {loginOpen && <LoginModal onClose={closeLogin} onLoginSuccess={handleLoginSuccess} />}
+      
+      {loginOpen && (
+        <LoginModal
+          onClose={closeLogin}
+          onLoginSuccess={handleLoginSuccess}
+        />
+      )}
     </header>
   )
 }

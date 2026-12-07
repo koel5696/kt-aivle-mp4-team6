@@ -1,6 +1,12 @@
 .header { 
   background: var(--surface); 
-  border-bottom: 1px solid var(--border); 
+  border-bottom: 1px solid var(--border);
+
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  background-color: white;
 }
 .header-inner { 
   display: flex; 
@@ -27,6 +33,22 @@
 }
 .logo-img {
   width: 52px;
+}
+
+.hamburger {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+}
+.hamburger span {
+  display: block;
+  width: 25px;
+  height: 2px;
+  background-color: var(--text-color, #333);
+  margin: 6px 0;
+  transition: 0.3s;
 }
 
 .nav { 
@@ -81,5 +103,57 @@
   }
   .logo-img {
     width: 48px;
+  }
+  
+  .header-inner {
+    position: relative;
+    justify-content: space-between;
+  }
+
+  .hamburger {
+    display: block;
+    z-index: 1001;
+  }
+
+  /* 햄버거 -> X 모양 */
+  .hamburger.active span:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+  }
+  .hamburger.active span:nth-child(2) {
+    opacity: 0;
+  }
+  .hamburger.active span:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 4px 20px;
+    background-color: white;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    z-index: 1000;
+  }
+  .nav.open {
+    display: flex;
+  }
+  .nav a,
+  .nav .nav-login {
+    display: block;
+    width: 100%;
+    padding: 12px 8px;
+    text-align: left;
+    border-bottom: 1px solid #f1f1f1;
+    font-size: 15px;
+  }
+  .nav a:last-child {
+    border-bottom: none;
   }
 }

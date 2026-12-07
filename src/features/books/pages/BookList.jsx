@@ -13,6 +13,8 @@ export default function BookList() {
     setQuery,
     selectedCoverFilter,
     setSelectedCoverFilter,
+    sortOrder,
+    setSortOrder,
     isFiltered,
     filteredBooks,
     handleSearch,
@@ -58,6 +60,18 @@ export default function BookList() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="제목 또는 작가 검색"
             />
+          </label>
+
+          <label className="book-list-sort-filter">
+            <span>정렬</span>
+            <select
+              value={sortOrder}
+              onChange={(event) => setSortOrder(event.target.value)}
+            >
+              <option value="date">최신 날짜순</option>
+              <option value="title">제목순</option>
+              <option value="author">작가 이름순</option>
+            </select>
           </label>
 
           <label className="book-list-cover-filter">

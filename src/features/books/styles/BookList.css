@@ -207,6 +207,7 @@
 }
 
 .book-list-search,
+.book-list-sort-filter,
 .book-list-cover-filter {
   display: flex;
   flex-direction: column;
@@ -221,6 +222,7 @@
   min-width: 0;
 }
 
+.book-list-sort-filter,
 .book-list-cover-filter {
   width: 160px;
 }
@@ -275,6 +277,7 @@
     flex-direction: column;
   }
 
+  .book-list-sort-filter,
   .book-list-cover-filter {
     width: 100%;
   }

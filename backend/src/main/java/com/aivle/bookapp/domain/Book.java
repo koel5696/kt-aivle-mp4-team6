@@ -1,19 +1,15 @@
 package com.aivle.bookapp.domain;
 
 import com.aivle.bookapp.global.entity.BaseEntity;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Entity
 @Table(name = "books")
 @Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Book extends BaseEntity {
 
     @Id
@@ -34,4 +30,26 @@ public class Book extends BaseEntity {
 
     @Column(name = "cover_image_url", columnDefinition = "TEXT")
     private String coverImageUrl;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+
+    public Book(String title, String author , String content , String coverImageUrl , User user){
+        this.title = title;
+        this.author = author;
+        this.content = content;
+        this.coverImageUrl = coverImageUrl;
+        this.user = user;
+    }
+
+    public void update(String title, String author, String content, String coverImageUrl) {
+        if (title != null) this.title = title;
+        if (author != null) this.author = author;
+        if (content != null) this.content = content;
+        if (coverImageUrl != null) this.coverImageUrl = coverImageUrl;
+    }
 }
+
