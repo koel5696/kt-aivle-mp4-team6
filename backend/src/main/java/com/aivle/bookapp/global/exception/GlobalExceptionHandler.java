@@ -1,0 +1,73 @@
+package com.aivle.bookapp.global.exception;
+
+import com.aivle.bookapp.exception.BookException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+/**
+ * 컨트롤러 예외를 ErrorResponse로 통일한다. 스택 트레이스는 로그에만 남긴다.
+ */
+@Slf4j
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    // 도서 도메인 예외 — ErrorCode의 HTTP 상태 그대로 응답
+    @ExceptionHandler(BookException.class)
+    public ResponseEntity<ErrorResponse> handleBookException(BookException e) {
+        ErrorCode errorCode = e.getErrorCode();
+        return ResponseEntity
+                .status(errorCode.getStatus())
+                .body(ErrorResponse.of(errorCode));
+    }
+
+    // 검증 실패 — 첫 필드 에러 문구를 message로 사용
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValid(MethodArgumentNotValidException e) {
+        String message = e.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .map(error -> error.getDefaultMessage())
+                .orElse(CommonErrorCode.INVALID_INPUT.getMessage());
+        return ResponseEntity
+                .status(CommonErrorCode.INVALID_INPUT.getStatus())
+                .body(ErrorResponse.of(CommonErrorCode.INVALID_INPUT, message));
+    }
+
+    // JSON 파싱 실패
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(HttpMessageNotReadableException e) {
+        return ResponseEntity
+                .status(CommonErrorCode.INVALID_JSON.getStatus())
+                .body(ErrorResponse.of(CommonErrorCode.INVALID_JSON));
+    }
+
+    // 허용되지 않은 HTTP 메서드
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupported(HttpRequestMethodNotSupportedException e) {
+        return ResponseEntity
+                .status(CommonErrorCode.METHOD_NOT_ALLOWED.getStatus())
+                .body(ErrorResponse.of(CommonErrorCode.METHOD_NOT_ALLOWED));
+    }
+
+    // 매핑된 리소스 없음
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResourceFound(NoResourceFoundException e) {
+        return ResponseEntity
+                .status(CommonErrorCode.RESOURCE_NOT_FOUND.getStatus())
+                .body(ErrorResponse.of(CommonErrorCode.RESOURCE_NOT_FOUND));
+    }
+
+    // 그 외 미처리 예외 — 상세는 서버 로그에만
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleException(Exception e) {
+        log.error("Unhandled exception", e);
+        return ResponseEntity
+                .status(CommonErrorCode.INTERNAL_SERVER_ERROR.getStatus())
+                .body(ErrorResponse.of(CommonErrorCode.INTERNAL_SERVER_ERROR));
+    }
+}
