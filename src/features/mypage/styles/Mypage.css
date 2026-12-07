@@ -102,3 +102,53 @@
   text-align: center;
   color: var(--muted);
 }
+
+@media (max-width: 374px) {
+  .mypage {
+    padding: 0;
+  }
+
+  .mypage-profile {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "icon logout"
+      "info info";
+    gap: 8px;
+    padding: 4px 20px;
+  }
+  .mypage-profile > .bi-person-circle {
+    grid-area: icon;
+    font-size: 36px;
+  }
+
+  .mypage-logout {
+    grid-area: logout;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .mypage-name {
+    font-size: 17px;
+  }
+  .mypage-email {
+    font-size: 13px;
+    padding-bottom: 4px;
+  }
+
+  .mypage-tabs {
+    margin-top: 20px;
+  }
+  .mypage-tab {
+    flex: 1;
+    font-size: 14px;
+  }
+
+  .tab-icon {
+    font-size: 16px;
+  }
+
+  .mypage-panel {
+    padding-top: 8px;
+  }
+}
