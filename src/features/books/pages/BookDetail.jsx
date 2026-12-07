@@ -1,11 +1,8 @@
-import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { updateBook } from '../api/books.js'
 import {downloadCover} from '../../cover/api/images.js'
 import useBook from '../hooks/useBook.js'
 import useDeleteBook from '../hooks/useDeleteBook.js'
 import { useToast } from '../../../shared/contexts/ToastContext.js'
-import CoverGenerator from '../../cover/components/CoverGenerator.jsx'
 import '../styles/BookDetail.css'
 import NotFound from '../../../shared/pages/NotFound.jsx'
 
@@ -23,9 +20,6 @@ export default function BookDetail() {
   const toast = useToast()
   const { book, loading, error: loadError } = useBook(id)
   const { deleting, handleDelete } = useDeleteBook(book)
-  const [isGenerating, setIsGenerating] = useState(false)
-  // 방금 생성한 표지 (새로고침 없이 바로 보여주기 위함)
-  const [newCover, setNewCover] = useState(null)
 
   if (loading) return <p>불러오는 중…</p>
   if (!book) {
@@ -38,18 +32,7 @@ export default function BookDetail() {
     return <NotFound title="도서를 찾을 수 없어요" desc="삭제되었거나 존재하지 않는 도서예요." />
   }
 
-  const coverImageUrl = newCover ?? book.coverImageUrl
-
-  // 상세 화면에서는 생성 즉시 저장
-  async function handleCoverGenerated(dataUrl) {
-    try {
-      await updateBook(book.id, { coverImageUrl: dataUrl })
-    } catch (err) {
-      throw new Error(`표지는 만들었지만 저장하지 못했어요 (${err.message})`)
-    }
-    setNewCover(dataUrl)
-  }
-
+  const coverImageUrl = book.coverImageUrl
   const isEdited = book.updatedAt && book.updatedAt !== book.createdAt
 
   return (
@@ -128,7 +111,7 @@ export default function BookDetail() {
               className="btn btn-danger"
               type="button"
               onClick={handleDelete}
-              disabled={deleting || isGenerating}
+              disabled={deleting}
             >
               {deleting ? '삭제 중…' : '삭제'}
             </button>
