@@ -13,6 +13,11 @@ const MESSAGES = {
     title: '접근 권한이 없어요',
     desc: '작성자 본인만 수정/삭제할 수 있어요.',
   },
+  alreadyAuthenticated: {
+    icon: <i className="bi-person-check" aria-hidden="true" />,
+    title: '이미 로그인되어 있어요',
+    desc: '이미 로그인한 상태예요.\n로그아웃 후 다시 이용해주세요.',
+  },
 }
 
 export default function Forbidden({ reason = 'unauthenticated', title, desc }) {
