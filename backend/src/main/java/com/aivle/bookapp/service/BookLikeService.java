@@ -3,10 +3,7 @@ package com.aivle.bookapp.service;
 import com.aivle.bookapp.domain.Book;
 import com.aivle.bookapp.domain.BookLike;
 import com.aivle.bookapp.domain.User;
-import com.aivle.bookapp.exception.BookErrorCode;
-import com.aivle.bookapp.exception.BookException;
-import com.aivle.bookapp.exception.BookLikeErrorCode;
-import com.aivle.bookapp.exception.BookLikeException;
+import com.aivle.bookapp.exception.*;
 import com.aivle.bookapp.repository.BookLikeRepository;
 import com.aivle.bookapp.repository.BookRepository;
 import com.aivle.bookapp.repository.UserRepository;
@@ -27,7 +24,7 @@ public class BookLikeService {
     @Transactional
     public void like(Long userId, Long bookId){
         Book book = bookRepository.findById(bookId).orElseThrow(()->new BookException(BookErrorCode.BOOK_NOT_FOUND));
-        User user = userRepository.findById(userId).orElseThrow(()->new UserException(UserErrorCode.USER_NOT_FOUND));
+        User user = userRepository.findById(userId).orElseThrow(()->new UserException(UserErrorCode.UNAUTHORIZED));
         if(bookLikeRepository.existsByUserAndBook(user,book)){
             throw new BookLikeException(BookLikeErrorCode.ALREADY_LIKED);
         }
@@ -39,7 +36,7 @@ public class BookLikeService {
     @Transactional
     public void cancelLike(Long userId, Long bookId){
         Book book = bookRepository.findById(bookId).orElseThrow(()->new BookException(BookErrorCode.BOOK_NOT_FOUND));
-        User user = userRepository.findById(userId).orElseThrow(()->new UserException(UserErrorCode.USER_NOT_FOUND));
+        User user = userRepository.findById(userId).orElseThrow(()->new UserException(UserErrorCode.UNAUTHORIZED));
         BookLike bookLike = bookLikeRepository.findByUserAndBook(user, book).orElseThrow(
                 ()->new BookLikeException(BookLikeErrorCode.LIKE_NOT_FOUND));
         bookLikeRepository.delete(bookLike);
