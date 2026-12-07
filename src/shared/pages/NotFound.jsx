@@ -8,7 +8,9 @@ export default function NotFound({
 }) {
   return (
     <section className="not-found">
-      <p className="not-found-icon">📚</p>
+      <p className="not-found-icon">
+        <i className='bi-shield-exclamation' aria-hidden="true" />
+      </p>
       <h2 className="not-found-title">{title}</h2>
       <p className="not-found-desc">{desc}</p>
       <Link to="/" className="btn btn-primary">목록으로 돌아가기</Link>
