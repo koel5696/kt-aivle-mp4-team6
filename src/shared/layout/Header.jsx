@@ -1,20 +1,19 @@
-import { useCallback, useState } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import LoginModal from '../../features/auth/components/LoginModal.jsx'
-import './styles/Header.css'
+import { useCallback, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import LoginModal from '../../features/auth/components/LoginModal.jsx';
+import './styles/Header.css';
 
 export default function Header() {
-  const [loginOpen, setLoginOpen] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const closeLogin = useCallback(() => setLoginOpen(false), [])
+  const closeLogin = useCallback(() => setLoginOpen(false), []);
 
-  const navigate = useNavigate()
-  const location = useLocation()
+  const navigate = useNavigate();
+  const location = useLocation();
 
   function handleLoginSuccess() {
-    if (location.pathname === '/signup') 
-      navigate('/')
+    if (location.pathname === '/signup') navigate('/');
   }
 
   // TODO: 로그인 여부 받아와서 메뉴 표시 항목 변경 예정
@@ -22,7 +21,7 @@ export default function Header() {
   // 로그인O: 도서 목록 / 신규 등록 / 프로필아이콘(마이페이지)
 
   function closeMenu() {
-    setMenuOpen(false)
+    setMenuOpen(false);
   }
 
   return (
@@ -36,7 +35,7 @@ export default function Header() {
         <button
           type="button"
           className={`hamburger ${menuOpen ? 'active' : ''}`}
-          onClick={() => setMenuOpen(prev => !prev)}
+          onClick={() => setMenuOpen((prev) => !prev)}
           aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'}
           aria-expanded={menuOpen}
           aria-controls="header-nav"
@@ -46,10 +45,7 @@ export default function Header() {
           <span></span>
         </button>
 
-        <nav
-          id="header-nav"
-          className={`nav ${menuOpen ? 'open' : ''}`}
-        >
+        <nav id="header-nav" className={`nav ${menuOpen ? 'open' : ''}`}>
           <NavLink to="/" end onClick={closeMenu}>
             도서 목록
           </NavLink>
@@ -62,8 +58,8 @@ export default function Header() {
             type="button"
             className="nav-login"
             onClick={() => {
-              closeMenu()
-              setLoginOpen(true)
+              closeMenu();
+              setLoginOpen(true);
             }}
           >
             로그인
@@ -78,13 +74,8 @@ export default function Header() {
           </NavLink>
         </nav>
       </div>
-      
-      {loginOpen && (
-        <LoginModal
-          onClose={closeLogin}
-          onLoginSuccess={handleLoginSuccess}
-        />
-      )}
+
+      {loginOpen && <LoginModal onClose={closeLogin} onLoginSuccess={handleLoginSuccess} />}
     </header>
-  )
+  );
 }

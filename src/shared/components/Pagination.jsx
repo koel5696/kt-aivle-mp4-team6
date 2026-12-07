@@ -1,17 +1,17 @@
-import '../styles/Pagination.css'
+import '../styles/Pagination.css';
 
-const WINDOW = 5 // 한 번에 보여줄 페이지 번호 개수
+const WINDOW = 5; // 한 번에 보여줄 페이지 번호 개수
 
 // 목록 페이지네이션: [이전] 1 2 3 4 5 [다음]
 export default function Pagination({ page, totalPages, onChange }) {
-  if (totalPages <= 1) return null
+  if (totalPages <= 1) return null;
 
-  let start = Math.max(1, page - Math.floor(WINDOW / 2))
-  const end = Math.min(totalPages, start + WINDOW - 1)
-  start = Math.max(1, end - WINDOW + 1)
+  let start = Math.max(1, page - Math.floor(WINDOW / 2));
+  const end = Math.min(totalPages, start + WINDOW - 1);
+  start = Math.max(1, end - WINDOW + 1);
 
-  const pages = []
-  for (let p = start; p <= end; p += 1) pages.push(p)
+  const pages = [];
+  for (let p = start; p <= end; p += 1) pages.push(p);
 
   return (
     <nav className="pagination" aria-label="페이지 이동">
@@ -45,5 +45,5 @@ export default function Pagination({ page, totalPages, onChange }) {
         다음
       </button>
     </nav>
-  )
+  );
 }

@@ -37,7 +37,7 @@
 
 /* 책등 쪽 접힘선과 표지 광택 */
 .book-card-front::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -49,11 +49,7 @@
       rgba(0, 0, 0, 0.08) 7px,
       transparent 14px
     ),
-    linear-gradient(
-      120deg,
-      rgba(255, 255, 255, 0.16) 0%,
-      transparent 35%
-    );
+    linear-gradient(120deg, rgba(255, 255, 255, 0.16) 0%, transparent 35%);
 }
 
 .book-card:hover .book-card-cover,
@@ -88,17 +84,13 @@
   text-align: center;
 
   background:
-    repeating-linear-gradient(
-      45deg,
-      rgba(255, 255, 255, 0.03) 0 2px,
-      transparent 2px 4px
-    ),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 4px),
     var(--tone);
   color: #f4ead8;
 }
 
 .book-card-placeholder::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 12px 12px 12px 18px;
   border: 1px solid rgba(244, 234, 216, 0.45);
@@ -240,9 +232,7 @@
 /* 표지 안쪽 면지 */
 .book-card-back {
   transform: rotateY(180deg);
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.12), transparent 40%),
-    #efe4cf;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.12), transparent 40%), #efe4cf;
 }
 
 /* ───── 클릭했을 때: 책을 꺼내 펼치기 ───── */
@@ -278,7 +268,7 @@
 @media (max-width: 599px) {
   .book-card-placeholder-title {
     font-size: 14px;
-}
+  }
   /* 좁은 화면에서는 넘어간 표지가 화면 밖으로 나가지 않게 덜 젖힘 */
   .book-card.is-opening .book-card-face {
     transform: rotateY(-115deg);

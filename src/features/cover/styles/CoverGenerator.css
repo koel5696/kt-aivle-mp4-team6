@@ -1,98 +1,98 @@
 /* ───── AI 표지 만들기 ───── */
 .cover-gen {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 20px 22px;
-    border-radius: var(--radius-lg);
-    background: #faf6f0;
-    border: 1px dashed #d8cbb8;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: #faf6f0;
+  border: 1px dashed #d8cbb8;
 }
 .cover-gen-head {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 .cover-gen-desc {
-    margin: 0;
-    color: var(--muted);
-    font-size: 13px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 .cover-gen-fields {
-    display: flex;
-    gap: 12px;
+  display: flex;
+  gap: 12px;
 }
 .cover-gen-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-label);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-label);
 }
 .cover-gen-key {
-    flex: 1;
-    min-width: 0;
+  flex: 1;
+  min-width: 0;
 }
 .cover-gen .cover-gen-field input,
 .cover-gen .cover-gen-field select {
-    height: 40px;
-    padding: 0 12px;
-    font-weight: 400;
+  height: 40px;
+  padding: 0 12px;
+  font-weight: 400;
 }
 .cover-gen .cover-gen-field select {
-    min-width: 140px;
+  min-width: 140px;
 }
-.cover-gen .cover-gen-field input[aria-invalid="true"] {
-    border-color: var(--danger);
-    box-shadow: 0 0 0 3px rgba(224, 49, 49, 0.12);
+.cover-gen .cover-gen-field input[aria-invalid='true'] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(224, 49, 49, 0.12);
 }
 .cover-gen-error {
-    margin: 0;
-    padding: 10px 12px;
-    border-radius: var(--radius-md);
-    background: #fff0f0;
-    color: var(--danger);
-    font-size: 14px;
-    line-height: 1.5;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: #fff0f0;
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1.5;
 }
 .cover-gen-submit {
-    height: 44px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  height: 44px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (max-width: 720px) {
-    .cover-gen-fields {
-        flex-direction: column;
-    }
+  .cover-gen-fields {
+    flex-direction: column;
+  }
 }
 
 /* 등록·수정 화면처럼 좁은 칸에 넣을 때: 위아래로 쌓기 */
 .cover-gen-stacked {
-    padding: 16px;
+  padding: 16px;
 }
 .cover-gen-stacked .cover-gen-fields {
-    flex-direction: column;
+  flex-direction: column;
 }
 
 /* 등록·수정 화면: 저장 전 표지 안내 */
 .cover-unsaved-notice {
-    margin: 0;
-    padding: 8px 10px;
-    border-radius: 6px;
-    background: #fff6e0;
-    color: #8a5a00;
-    font-size: 13px;
-    line-height: 1.5;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fff6e0;
+  color: #8a5a00;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .cover-gen-hint {
-    margin: -6px 0 0;
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.5;
-    text-align: center;
+  margin: -6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
 }

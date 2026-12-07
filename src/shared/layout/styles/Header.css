@@ -1,5 +1,5 @@
-.header { 
-  background: var(--surface); 
+.header {
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
 
   position: sticky;
@@ -8,11 +8,11 @@
   width: 100%;
   background-color: white;
 }
-.header-inner { 
-  display: flex; 
-  align-items: center; 
-  justify-content: space-between; 
-  height: 60px; 
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
 }
 
 .header-inner.container {
@@ -51,19 +51,21 @@
   transition: 0.3s;
 }
 
-.nav { 
-  display: flex; 
-  gap: 16px; 
+.nav {
+  display: flex;
+  gap: 16px;
 }
-.nav a { 
+.nav a {
   font-weight: 500;
   color: var(--muted);
   display: inline-block;
-  transition: color 160ms ease, transform 160ms ease;
+  transition:
+    color 160ms ease,
+    transform 160ms ease;
 }
-.nav a.active { 
-  color: var(--text); 
-  font-weight: 800; 
+.nav a.active {
+  color: var(--text);
+  font-weight: 800;
 }
 .nav a:hover,
 .nav a:focus-visible {
@@ -84,7 +86,9 @@
   font-weight: 500;
   color: var(--muted);
   cursor: pointer;
-  transition: color 160ms ease, transform 160ms ease;
+  transition:
+    color 160ms ease,
+    transform 160ms ease;
 }
 .nav-login:hover,
 .nav-login:focus-visible {
@@ -104,7 +108,7 @@
   .logo-img {
     width: 48px;
   }
-  
+
   .header-inner {
     position: relative;
     justify-content: space-between;
