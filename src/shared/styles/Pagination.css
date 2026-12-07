@@ -19,15 +19,14 @@
 }
 
 .page-btn:hover:not(:disabled) {
-  border-color: var(--primary);
-  color: var(--primary);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .page-btn.is-active {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
   color: #fff;
-  cursor: default;
 }
 
 .page-btn:disabled {

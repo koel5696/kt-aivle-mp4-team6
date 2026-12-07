@@ -107,18 +107,6 @@
   flex: 0 0 auto;
 }
 
-/* 페이지 번호도 진열대 톤으로 */
-.book-list-section .page-btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.book-list-section .page-btn.is-active {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-  color: #fff;
-}
-
 .book-list-section .page-title .btn {
   position: relative;
   overflow: hidden;
