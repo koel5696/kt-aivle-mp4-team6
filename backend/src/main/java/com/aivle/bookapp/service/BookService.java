@@ -50,12 +50,7 @@ public class BookService{
     @Transactional
     public Book update(Long id, Book book){
         Book existing = findById(id);
-
-        if(book.getTitle()!=null) existing.setTitle(book.getTitle());
-        if(book.getAuthor()!=null) existing.setAuthor(book.getAuthor());
-        if(book.getContent()!=null) existing.setContent(book.getContent());
-        if(book.getCoverImageUrl()!=null) existing.setCoverImageUrl(book.getCoverImageUrl());
-
+        existing.update(book.getTitle(), book.getAuthor(), book.getContent(), book.getCoverImageUrl());
         return bookRepository.save(existing);
     }
 

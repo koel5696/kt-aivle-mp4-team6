@@ -191,6 +191,13 @@
         align-self: center;
     }
     .detail-title {
-        font-size: 26px;
+        font-size: 24px;
+    }
+    .like-btn {
+        font-size: 24px;
+    }
+
+    .detail-cover {
+        width: 100%;
     }
 }
