@@ -4,8 +4,8 @@
 :root {
   /* ───── 색상 ───── */
   --bg: #f7f7f5;
-  --surface: #fff;              /* 카드·입력칸 등 흰 바탕 */
-  --surface-warm: #fffdf8;      /* 책방 톤의 밝은 바탕 */
+  --surface: #fff; /* 카드·입력칸 등 흰 바탕 */
+  --surface-warm: #fffdf8; /* 책방 톤의 밝은 바탕 */
   --text: #222;
   --muted: #777;
   --border: #e2e2e2;
@@ -14,11 +14,11 @@
   --star: #d6d33e;
 
   /* 책방(갈색) 톤 */
-  --text-warm: #5e4d3d;         /* 짙은 갈색 글자 */
-  --text-label: #6f5e4e;        /* 라벨·뱃지 글자 */
-  --text-subtle: #8a7868;       /* 보조 글자·호버 */
-  --accent: #8a6d3b;            /* 강조색(포커스·활성) */
-  --accent-hover: #7a5634;      /* 강조색 호버·눌림 */
+  --text-warm: #5e4d3d; /* 짙은 갈색 글자 */
+  --text-label: #6f5e4e; /* 라벨·뱃지 글자 */
+  --text-subtle: #8a7868; /* 보조 글자·호버 */
+  --accent: #8a6d3b; /* 강조색(포커스·활성) */
+  --accent-hover: #7a5634; /* 강조색 호버·눌림 */
   --border-warm: #dccdb5;
   --cover-placeholder-bg: #e0d8cd; /* 표지 없는 자리 배경 */
 
@@ -44,7 +44,7 @@ html {
   overflow-y: scroll;
 }
 
-* { 
+* {
   box-sizing: border-box;
   margin: 0;
   border: 0;
@@ -58,7 +58,7 @@ main {
   width: 100%;
 }
 
-.container { 
+.container {
   max-width: var(--container-width);
   margin: 0 auto;
   padding: 20px;
@@ -70,50 +70,52 @@ main.container:has(.book-form, .book-detail-section, .book-list-section) {
 }
 
 .btn {
-  display: inline-block; 
-  padding: 8px 14px; 
+  display: inline-block;
+  padding: 8px 14px;
   border: 1px solid var(--muted);
-  border-radius: var(--radius-sm); 
-  background: var(--surface); 
-  cursor: pointer; 
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
   color: var(--muted);
   font-size: 14px;
   font-weight: 600;
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
 }
 .btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.10);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
 }
 .btn:active:not(:disabled) {
   transform: translateY(0) scale(0.98);
 }
-.btn:disabled { 
-  opacity: 0.5; 
-  cursor: not-allowed; 
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
-.btn-primary { 
-  color: var(--primary); 
-  border-color: var(--primary); 
+.btn-primary {
+  color: var(--primary);
+  border-color: var(--primary);
 }
-.btn-danger { 
-  color: var(--danger); 
+.btn-danger {
+  color: var(--danger);
   border-color: var(--danger);
   font-weight: 500;
 }
 
-.empty { 
-  display: flex; 
-  flex-direction: column; 
-  align-items: flex-start; 
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 12px;
 }
-.muted { 
-  color: var(--muted); 
-  margin: 0; 
+.muted {
+  color: var(--muted);
+  margin: 0;
 }
-.error { 
-  color: var(--danger); 
+.error {
+  color: var(--danger);
 }
 
 /* ───── 입력 칸 공통 ───── */

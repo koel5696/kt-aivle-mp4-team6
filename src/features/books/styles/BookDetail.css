@@ -1,203 +1,203 @@
 .book-detail-section {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 1080px;
-    padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1080px;
+  padding-top: 12px;
 }
 
 /* 상단 뒤로가기 */
 .detail-back {
-    align-self: flex-start;
-    color: var(--muted);
-    font-size: 14px;
-    padding: 4px 0;
+  align-self: flex-start;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 4px 0;
 }
 .detail-back:hover {
-    color: var(--text);
+  color: var(--text);
 }
 
 .detail {
-    display: flex;
-    gap: 40px;
-    padding-top: 20px;
+  display: flex;
+  gap: 40px;
+  padding-top: 20px;
 }
 
 /* ───── 왼쪽: 표지 ───── */
 .detail-img {
-    width: 280px;
-    flex-shrink: 0;
-    align-self: flex-start;
-    aspect-ratio: 7 / 10;
-    border-radius: 4px var(--radius-lg) var(--radius-lg) 4px;
-    background: var(--cover-placeholder-bg);
-    overflow: hidden;
-    box-shadow: 0 10px 24px rgba(60, 40, 20, 0.18);
+  width: 280px;
+  flex-shrink: 0;
+  align-self: flex-start;
+  aspect-ratio: 7 / 10;
+  border-radius: 4px var(--radius-lg) var(--radius-lg) 4px;
+  background: var(--cover-placeholder-bg);
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(60, 40, 20, 0.18);
 }
 .detail-img img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 /* 표지가 없을 때: 책 제목을 넣은 기본 표지 */
 .detail-img-empty {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    padding: 24px;
-    text-align: center;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
 }
 .detail-img-empty-title {
-    color: var(--text-warm);
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1.4;
-    word-break: keep-all;
+  color: var(--text-warm);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: keep-all;
 }
 .detail-img-empty-hint {
-    color: var(--text-subtle);
-    font-size: 13px;
+  color: var(--text-subtle);
+  font-size: 13px;
 }
 
 .detail-cover {
-    width: 280px;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
+  width: 280px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
 }
 .cover-download-btn {
-    width: 100%;
+  width: 100%;
 }
 
 /* ───── 오른쪽: 도서 정보 ───── */
 .detail-body {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
 }
 
 .detail-header {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
 }
 .detail-title-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 /* 좋아요 버튼 */
 .like-btn {
-    cursor: pointer;
-    padding: 0;
-    color: var(--muted);
-    font-size: 28px;
-    transition: color 0.2s ease;
+  cursor: pointer;
+  padding: 0;
+  color: var(--muted);
+  font-size: 28px;
+  transition: color 0.2s ease;
 }
 .like-btn.liked {
-    color: var(--danger);
+  color: var(--danger);
 }
 
 .detail-title {
-    margin: 0;
-    font-size: 32px;
-    font-weight: 700;
-    line-height: 1.3;
-    word-break: keep-all;
-    overflow-wrap: anywhere;
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .detail-author {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 18px;
 }
 
 /* 지은이 · 등록일 · 수정일 라벨 */
 .detail-label,
 .detail-meta dt {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: #efe9e1;
-    color: var(--text-label);
-    font-size: 12px;
-    font-weight: 600;
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #efe9e1;
+  color: var(--text-label);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .detail-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    margin: 0;
-    color: var(--muted);
-    font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 .detail-meta div {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .detail-meta dd {
-    margin: 0;
+  margin: 0;
 }
 
 .detail-section {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 .detail-content {
-    margin: 0;
-    padding: 20px 22px;
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    font-size: 17px;
-    line-height: 1.8;
-    white-space: pre-wrap;
-    word-break: keep-all;
-    overflow-wrap: anywhere;
+  margin: 0;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 17px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 1023px) {
-    .book-detail-section {
-        padding-top: 0px;
-    }
+  .book-detail-section {
+    padding-top: 0px;
+  }
 }
 
 /* ───── 좁은 화면: 위아래로 쌓기 ───── */
 @media (max-width: 720px) {
-    .detail {
-        flex-direction: column;
-        gap: 28px;
-    }
-    .detail-img {
-        width: 100%;
-        max-width: 240px;
-        align-self: center;
-    }
-    .detail-title {
-        font-size: 24px;
-    }
-    .like-btn {
-        font-size: 24px;
-    }
+  .detail {
+    flex-direction: column;
+    gap: 28px;
+  }
+  .detail-img {
+    width: 100%;
+    max-width: 240px;
+    align-self: center;
+  }
+  .detail-title {
+    font-size: 24px;
+  }
+  .like-btn {
+    font-size: 24px;
+  }
 
-    .detail-cover {
-        width: 100%;
-    }
+  .detail-cover {
+    width: 100%;
+  }
 }

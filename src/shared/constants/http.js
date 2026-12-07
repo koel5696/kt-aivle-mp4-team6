@@ -4,26 +4,26 @@ export const HTTP_STATUS = Object.freeze({
   NOT_FOUND: 404,
   TOO_MANY_REQUESTS: 429,
   INTERNAL_SERVER_ERROR: 500,
-})
+});
 
 // 상태 코드를 함께 들고 다니는 에러
 // status가 null이면 서버에 연결조차 하지 못한 경우(서버 꺼짐, 네트워크 끊김 등)
 export class ApiError extends Error {
   constructor(message, status = null) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
   }
 
   get isNetworkError() {
-    return this.status === null
+    return this.status === null;
   }
 
   get isNotFound() {
-    return this.status === HTTP_STATUS.NOT_FOUND
+    return this.status === HTTP_STATUS.NOT_FOUND;
   }
 
   get isServerError() {
-    return this.status !== null && this.status >= HTTP_STATUS.INTERNAL_SERVER_ERROR
+    return this.status !== null && this.status >= HTTP_STATUS.INTERNAL_SERVER_ERROR;
   }
 }

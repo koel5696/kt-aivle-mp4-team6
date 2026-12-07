@@ -1,37 +1,37 @@
 .signup {
-    width: 100%;
-    max-width: 440px;
-    margin: 0 auto;
-    padding-top: 40px;
-    display: flex;
-    flex-direction: column;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding-top: 40px;
+  display: flex;
+  flex-direction: column;
 }
 
 .signup-desc {
-    margin-top: 6px;
-    font-size: 14px;
+  margin-top: 6px;
+  font-size: 14px;
 }
 
 .signup .form {
-    padding-top: 28px;
+  padding-top: 28px;
 }
 
 /* 비밀번호 일치 여부 안내 */
 .signup-hint {
-    font-size: 12px;
+  font-size: 12px;
 }
 .signup-hint-ok {
-    color: var(--primary);
+  color: var(--primary);
 }
 .signup-hint-error {
-    color: var(--danger);
+  color: var(--danger);
 }
 
 @media (max-width: 720px) {
-    .signup {
-        padding-top: 12px;
-    }
-    .signup h2 {
-        font-size: 20px;
-    }
+  .signup {
+    padding-top: 12px;
+  }
+  .signup h2 {
+    font-size: 20px;
+  }
 }

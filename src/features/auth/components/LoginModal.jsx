@@ -1,41 +1,40 @@
-import { useState } from 'react'
-import { useToast } from '../../../shared/contexts/ToastContext.js'
-import useModalBehavior from '../../../shared/hooks/useModalBehavior.js'
-import '../styles/LoginModal.css'
+import { useState } from 'react';
+import { useToast } from '../../../shared/contexts/ToastContext.js';
+import useModalBehavior from '../../../shared/hooks/useModalBehavior.js';
+import '../styles/LoginModal.css';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginModal({ onClose }) {
-  const toast = useToast()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState(null)
-  const [submitting, setSubmitting] = useState(false)
+  const toast = useToast();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  useModalBehavior(onClose)
-
+  useModalBehavior(onClose);
 
   async function handleSubmit(event) {
-    event.preventDefault()
+    event.preventDefault();
     if (!email.trim() || !password) {
-      setError('이메일과 비밀번호를 입력하세요.')
-      return
+      setError('이메일과 비밀번호를 입력하세요.');
+      return;
     }
     if (!EMAIL_PATTERN.test(email.trim())) {
-      setError('올바른 이메일 형식이 아니에요.')
-      return
+      setError('올바른 이메일 형식이 아니에요.');
+      return;
     }
 
-    setSubmitting(true)
-    setError(null)
+    setSubmitting(true);
+    setError(null);
     try {
       // TODO: 로그인 API 호출 예정
-      toast.success('로그인되었어요')
-      onLoginSuccess?.()
-      onClose()
+      toast.success('로그인되었어요');
+      onLoginSuccess?.();
+      onClose();
     } catch (err) {
-      setError(`로그인에 실패했어요 (${err.message})`)
-      setSubmitting(false)
+      setError(`로그인에 실패했어요 (${err.message})`);
+      setSubmitting(false);
     }
   }
 
@@ -80,7 +79,9 @@ export default function LoginModal({ onClose }) {
           {error && <p className="error">{error}</p>}
 
           <div className="btn-group">
-            <button type="button" className="btn" onClick={onClose}>취소</button>
+            <button type="button" className="btn" onClick={onClose}>
+              취소
+            </button>
             <button className="btn btn-primary" type="submit" disabled={submitting}>
               {submitting ? '로그인 중…' : '로그인'}
             </button>
@@ -88,5 +89,5 @@ export default function LoginModal({ onClose }) {
         </form>
       </div>
     </div>
-  )
+  );
 }

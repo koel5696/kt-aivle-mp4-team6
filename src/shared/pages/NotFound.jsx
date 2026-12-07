@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
-import './styles/NotFound.css'
+import { Link } from 'react-router-dom';
+import './styles/NotFound.css';
 
 // 찾는 대상이 없을 때 공통 안내 화면 (404, 없는 도서, 서버 연결 실패 등)
 export default function NotFound({
@@ -9,11 +9,13 @@ export default function NotFound({
   return (
     <section className="not-found">
       <p className="not-found-icon">
-        <i className='bi-shield-exclamation' aria-hidden="true" />
+        <i className="bi-shield-exclamation" aria-hidden="true" />
       </p>
       <h2 className="not-found-title">{title}</h2>
       <p className="not-found-desc">{desc}</p>
-      <Link to="/" className="btn btn-primary">목록으로 돌아가기</Link>
+      <Link to="/" className="btn btn-primary">
+        목록으로 돌아가기
+      </Link>
     </section>
-  )
+  );
 }

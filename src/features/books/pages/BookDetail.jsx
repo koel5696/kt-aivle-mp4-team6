@@ -1,11 +1,11 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import {downloadCover} from '../../cover/api/images.js'
-import useBook from '../hooks/useBook.js'
-import useDeleteBook from '../hooks/useDeleteBook.js'
-import { useToast } from '../../../shared/contexts/ToastContext.js'
-import '../styles/BookDetail.css'
-import NotFound from '../../../shared/pages/NotFound.jsx'
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { downloadCover } from '../../cover/api/images.js';
+import useBook from '../hooks/useBook.js';
+import useDeleteBook from '../hooks/useDeleteBook.js';
+import { useToast } from '../../../shared/contexts/ToastContext.js';
+import '../styles/BookDetail.css';
+import NotFound from '../../../shared/pages/NotFound.jsx';
 
 // 2026년 11월 23일 형태로 표시
 function formatDate(iso) {
@@ -13,34 +13,36 @@ function formatDate(iso) {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-  })
+  });
 }
 
 export default function BookDetail() {
-  const { id } = useParams()
-  const toast = useToast()
-  const { book, loading, error: loadError } = useBook(id)
-  const { deleting, handleDelete } = useDeleteBook(book)
+  const { id } = useParams();
+  const toast = useToast();
+  const { book, loading, error: loadError } = useBook(id);
+  const { deleting, handleDelete } = useDeleteBook(book);
   // TODO: 좋아요 상태 책별 관리로 교체
-  const [liked, setLiked] = useState(false)
+  const [liked, setLiked] = useState(false);
 
-  if (loading) return <p>불러오는 중…</p>
+  if (loading) return <p>불러오는 중…</p>;
   if (!book) {
     if (loadError === '서버에 연결할 수 없습니다') {
-      return <NotFound title="서버에 연결할 수 없어요" desc="잠시 후 다시 시도해주세요." />
+      return <NotFound title="서버에 연결할 수 없어요" desc="잠시 후 다시 시도해주세요." />;
     }
     if (loadError && loadError !== '도서를 찾을 수 없습니다') {
-      return <NotFound title="도서를 불러오지 못했어요" desc={loadError} />
+      return <NotFound title="도서를 불러오지 못했어요" desc={loadError} />;
     }
-    return <NotFound title="도서를 찾을 수 없어요" desc="삭제되었거나 존재하지 않는 도서예요." />
+    return <NotFound title="도서를 찾을 수 없어요" desc="삭제되었거나 존재하지 않는 도서예요." />;
   }
 
-  const coverImageUrl = book.coverImageUrl
-  const isEdited = book.updatedAt && book.updatedAt !== book.createdAt
+  const coverImageUrl = book.coverImageUrl;
+  const isEdited = book.updatedAt && book.updatedAt !== book.createdAt;
 
   return (
     <div className="book-detail-section">
-      <Link to="/" className="detail-back">← 목록으로</Link>
+      <Link to="/" className="detail-back">
+        ← 목록으로
+      </Link>
 
       <section className="detail">
         <div className="detail-cover">
@@ -60,15 +62,15 @@ export default function BookDetail() {
               type="button"
               onClick={async () => {
                 try {
-                  const downResult = await downloadCover(book.title, coverImageUrl)
+                  const downResult = await downloadCover(book.title, coverImageUrl);
 
                   if (downResult.success) {
-                    toast.success(downResult.message)
+                    toast.success(downResult.message);
                   } else {
-                    toast.error(downResult.message)
+                    toast.error(downResult.message);
                   }
                 } catch {
-                  toast.error('커버 다운로드 불가')
+                  toast.error('커버 다운로드 불가');
                 }
               }}
               disabled={!coverImageUrl || deleting}
@@ -77,7 +79,7 @@ export default function BookDetail() {
             </button>
           )}
         </div>
-        
+
         <div className="detail-body">
           <header className="detail-header">
             <div className="detail-title-row">
@@ -120,8 +122,10 @@ export default function BookDetail() {
 
           <div className="btn-group">
             {/* TODO: 수정/삭제 버튼은 작성자만 보이게 */}
-            <Link to={`/books/${book.id}/edit`} className="btn btn-primary">수정하기</Link>
-            
+            <Link to={`/books/${book.id}/edit`} className="btn btn-primary">
+              수정하기
+            </Link>
+
             <button
               className="btn btn-danger"
               type="button"
@@ -134,5 +138,5 @@ export default function BookDetail() {
         </div>
       </section>
     </div>
-  )
+  );
 }
