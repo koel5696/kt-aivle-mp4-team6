@@ -22,12 +22,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import com.aivle.bookapp.global.exception.CommonErrorCode;
-import com.aivle.bookapp.global.exception.ErrorResponse;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.method.annotation.HandlerMethodValidationException;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-
 
 @RestController
 @RequestMapping("/books")
@@ -87,21 +81,5 @@ public class BookController {
     @DeleteMapping("/{id}/likes")
     public ResponseEntity<Void> unlikeBook(@PathVariable Long id) {
         return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
-    }
-
-    @ExceptionHandler({
-            HandlerMethodValidationException.class,
-            MethodArgumentTypeMismatchException.class
-    })
-    public ResponseEntity<ErrorResponse> handleInvalidParameter(Exception exception) {
-        CommonErrorCode errorCode = CommonErrorCode.INVALID_INPUT;
-
-        if (exception instanceof HandlerMethodValidationException validation
-                && validation.isForReturnValue()) {
-            errorCode = CommonErrorCode.INTERNAL_SERVER_ERROR;
-        }
-
-        return ResponseEntity.status(errorCode.getStatus())
-                .body(ErrorResponse.of(errorCode));
     }
 }
