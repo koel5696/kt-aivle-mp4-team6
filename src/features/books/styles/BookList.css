@@ -16,7 +16,7 @@
 }
 
 .page-title-eyebrow {
-  color: #a0815a;
+  color: var(--text-label);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -54,10 +54,8 @@
   --shelf-pad: 24px;
   --shelf-gap: 40px;
   --ledge-h: 22px;
-  --cover-w: min(
-    171px,
-    calc((100cqw - var(--shelf-pad) * 2 - var(--shelf-gap) * (var(--cols) - 1)) / var(--cols))
-  );
+  --cover-w: min(171px,
+      calc((100cqw - var(--shelf-pad) * 2 - var(--shelf-gap) * (var(--cols) - 1)) / var(--cols)));
   --cover-h: calc(var(--cover-w) * 1.526);
 
   position: relative;
@@ -79,14 +77,12 @@
   height: var(--ledge-h);
   z-index: 0;
 
-  background: linear-gradient(
-    180deg,
-    #e3c9a1 0,
-    #e3c9a1 4px,
-    #c39a68 5px,
-    #a77d4b 65%,
-    #8c6539 100%
-  );
+  background: linear-gradient(180deg,
+      #e3c9a1 0,
+      #e3c9a1 4px,
+      #c39a68 5px,
+      #a77d4b 65%,
+      #8c6539 100%);
   border-radius: 3px;
   box-shadow:
     0 12px 16px -8px rgba(60, 38, 15, 0.45),
@@ -95,7 +91,7 @@
   pointer-events: none;
 }
 
-.book-shelf > .book-card {
+.book-shelf>.book-card {
   position: relative;
   z-index: 1;
   flex: 0 0 auto;
@@ -219,9 +215,10 @@
   border-color: var(--border-warm);
   font-weight: 400;
 }
+
 .book-list-filters input:hover,
 .book-list-filters select:hover {
-  border-color: #c9b693;
+  border-color: var(--accent-hover);
 }
 
 .book-list-search-button {
@@ -233,14 +230,14 @@
 }
 
 .book-list-search-button.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--text-label);
+  border-color: var(--text-subtitle);
   color: #fff;
 }
 
 .book-list-search-button.btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background: var(--text-warm);
+  border-color: var(--text-subtitle);
 }
 
 .book-shelf--empty {
@@ -272,6 +269,7 @@
 .nav {
   align-items: center;
 }
+
 .effect-toggle {
   display: inline-flex;
   align-items: center;
@@ -284,6 +282,7 @@
   font-size: 13px;
   cursor: pointer;
 }
+
 .effect-toggle-track {
   position: relative;
   width: 30px;
@@ -292,6 +291,7 @@
   background: #d9d2c7;
   transition: background 160ms ease;
 }
+
 .effect-toggle-thumb {
   position: absolute;
   top: 2px;
@@ -303,12 +303,15 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   transition: transform 160ms ease;
 }
+
 .effect-toggle[aria-checked='true'] .effect-toggle-track {
-  background: var(--accent);
+  background: var(--text-label);
 }
+
 .effect-toggle[aria-checked='true'] .effect-toggle-thumb {
   transform: translateX(13px);
 }
+
 .effect-toggle:focus-visible {
   outline: 2px solid var(--text-subtle);
   outline-offset: 4px;
@@ -317,6 +320,7 @@
 
 @media (max-width: 599px) {
   .effect-toggle-label {
-    display: none; /* 좁은 화면에서는 스위치만 */
+    display: none;
+    /* 좁은 화면에서는 스위치만 */
   }
 }
