@@ -9,6 +9,7 @@
 
 .not-found-icon {
   font-size: 56px;
+  color: var(--danger);
   margin: 0;
 }
 
