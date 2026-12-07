@@ -8,8 +8,8 @@ import '../../books/styles/BookList.css'
 import '../styles/Mypage.css'
 
 const TABS = [
-  { key: 'books', label: '내 서재', Panel: MyBookList },
-  { key: 'likes', label: '좋아요 목록', Panel: LikedBookList },
+  { key: 'books', icon: 'bi-bookmark-star-fill', label: '내 서재', Panel: MyBookList },
+  { key: 'likes', icon: 'bi-bookmark-heart-fill', label: '좋아요 목록', Panel: LikedBookList },
 ]
 
 export default function Mypage() {
@@ -45,6 +45,7 @@ export default function Mypage() {
   return (
     <section className="mypage">
       <div className="mypage-profile">
+        <i className='bi-person-circle' aria-hidden="true"/>
         <div className="mypage-info">
           <h2 className="mypage-name">{profile.name || '이름'}</h2>
           <p className="mypage-email">{profile.email || '이메일'}</p>
@@ -64,6 +65,10 @@ export default function Mypage() {
             className={`mypage-tab${tab.key === activeKey ? ' is-active' : ''}`}
             onClick={() => handleTabChange(tab.key)}
           >
+            <i
+              className={`${tab.icon} tab-icon ${tab.key === activeKey ? ' is-active' : ''}`}
+              aria-hidden="true"
+            />
             {tab.label}
           </button>
         ))}
