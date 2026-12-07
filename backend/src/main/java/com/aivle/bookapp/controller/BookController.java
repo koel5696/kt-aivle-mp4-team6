@@ -1,8 +1,15 @@
 package com.aivle.bookapp.controller;
 
 import com.aivle.bookapp.domain.Book;
+import com.aivle.bookapp.dto.request.BookCreateRequest;
+import com.aivle.bookapp.dto.request.BookUpdateRequest;
+import com.aivle.bookapp.dto.response.BookResponse;
+import com.aivle.bookapp.dto.response.BookSummaryResponse;
 import com.aivle.bookapp.service.BookService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,45 +25,61 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/books")
+@RequiredArgsConstructor
 public class BookController {
 
     private final BookService bookService;
 
-    public BookController(BookService bookService) {
-        this.bookService = bookService;
-    }
-
     @GetMapping
-    public ResponseEntity<?> getBooks(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "8") int limit
+    public ResponseEntity<List<BookSummaryResponse>> getBooks(
+            @RequestParam(defaultValue = "1") @Min(1) int page,
+            @RequestParam(defaultValue = "8") @Min(1) int limit
     ) {
-        if (page < 1 || limit < 1) {
-            return ResponseEntity.badRequest().build();
-        }
-
         Page<Book> result = bookService.getPage(page - 1, limit, "id");
-        return ResponseEntity.ok(result.getContent());
+
+        List<BookSummaryResponse> response = result.getContent().stream()
+                .map(BookSummaryResponse::from)
+                .toList();
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getBook(@PathVariable Long id) {
-        return ResponseEntity.ok(bookService.findById(id));
+    public ResponseEntity<BookResponse> getBook(@PathVariable Long id) {
+        Book book = bookService.findById(id);
+        return ResponseEntity.ok(BookResponse.from(book));
     }
 
     @PostMapping
-    public ResponseEntity<?> createBook(@Valid @RequestBody Book request) {
-        Book savedBook = bookService.create(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedBook);
+    public ResponseEntity<BookResponse> createBook(
+            @Valid @RequestBody BookCreateRequest request
+    ) {
+        Book book = new Book();
+        book.setTitle(request.title());
+        book.setAuthor(request.author());
+        book.setContent(request.content());
+        book.setCoverImageUrl(request.coverImageUrl());
+
+        Book savedBook = bookService.create(book);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(BookResponse.from(savedBook));
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<?> updateBook(
+    public ResponseEntity<BookResponse> updateBook(
             @PathVariable Long id,
-            @RequestBody Book request
+            @Valid @RequestBody BookUpdateRequest request
     ) {
-        Book updatedBook = bookService.update(id, request);
-        return ResponseEntity.ok(updatedBook);
+        Book changes = new Book();
+        changes.setTitle(request.title());
+        changes.setAuthor(request.author());
+        changes.setContent(request.content());
+        changes.setCoverImageUrl(request.coverImageUrl());
+
+        Book updatedBook = bookService.update(id, changes);
+
+        return ResponseEntity.ok(BookResponse.from(updatedBook));
     }
 
     @DeleteMapping("/{id}")
@@ -66,12 +89,12 @@ public class BookController {
     }
 
     @PostMapping("/{id}/likes")
-    public ResponseEntity<?> likeBook(@PathVariable Long id) {
+    public ResponseEntity<Void> likeBook(@PathVariable Long id) {
         return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
     }
 
     @DeleteMapping("/{id}/likes")
-    public ResponseEntity<?> unlikeBook(@PathVariable Long id) {
+    public ResponseEntity<Void> unlikeBook(@PathVariable Long id) {
         return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
     }
 }
