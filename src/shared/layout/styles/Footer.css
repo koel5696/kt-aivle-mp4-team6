@@ -23,3 +23,9 @@
   margin-top: 4px;
   font-size: 12px;
 }
+
+@media (max-width: 720px) {
+  .footer {
+    margin-top: 16px;
+  }
+}
