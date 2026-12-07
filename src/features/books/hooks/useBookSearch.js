@@ -13,8 +13,19 @@ export default function useBookSearch(books) {
 
   const [query, setQuery] = useState('')
   const [selectedCoverFilter, setSelectedCoverFilter] = useState('all')
+
+  const [sortOrder, setSortOrder] = useState('date')
+
   const [appliedQuery, setAppliedQuery] = useState('')
-  const [appliedCoverFilter, setAppliedCoverFilter] = useState('all')
+
+  function handleSearch(event) {
+    event.preventDefault()
+    const value = event.currentTarget.elements.namedItem('book-query').value
+
+    setQuery(value)
+    setAppliedQuery(value.trim())
+    setSearchParams({}, { replace: true })
+  }
 
   const filteredBooks = useMemo(() => {
     const keyword = appliedQuery.trim().toLocaleLowerCase()
@@ -23,36 +34,47 @@ export default function useBookSearch(books) {
       .filter((book) => {
         const title = String(book.title ?? '').toLocaleLowerCase()
         const author = String(book.author ?? '').toLocaleLowerCase()
+
         const matchesSearch =
           !keyword || title.includes(keyword) || author.includes(keyword)
-
+        
         const hasCover = Boolean(book.coverImageUrl)
         const matchesCover =
-          appliedCoverFilter === 'all' ||
-          (appliedCoverFilter === 'with-cover' && hasCover) ||
-          (appliedCoverFilter === 'without-cover' && !hasCover)
+          selectedCoverFilter === 'all' ||
+          (selectedCoverFilter === 'with-cover' && hasCover) ||
+          (selectedCoverFilter === 'without-cover' && !hasCover)
 
         return matchesSearch && matchesCover
       })
-      .sort((a, b) => getTimestamp(b) - getTimestamp(a))
-  }, [books, appliedQuery, appliedCoverFilter])
+      .sort((a, b) => {
+        switch (sortOrder) {
+          case 'title':
+            return String(a.title ?? '').localeCompare(
+              String(b.title ?? ''),
+              'ko',
+            )
 
-  function handleSearch(event) {
-    event.preventDefault()
-    const value = event.currentTarget.elements.namedItem('book-query').value
+          case 'author':
+            return String(a.author ?? '').localeCompare(
+              String(b.author ?? ''),
+              'ko',
+            )
 
-    setQuery(value)
-    setAppliedQuery(value.trim())
-    setAppliedCoverFilter(selectedCoverFilter)
-    setSearchParams({}, { replace: true })
-  }
+          case 'date':
+          default:
+            return getTimestamp(b) - getTimestamp(a)
+        }
+      })
+  }, [books, appliedQuery, selectedCoverFilter, sortOrder])
 
   return {
     query,
     setQuery,
     selectedCoverFilter,
     setSelectedCoverFilter,
-    isFiltered: Boolean(appliedQuery) || appliedCoverFilter !== 'all',
+    sortOrder,
+    setSortOrder,
+    isFiltered: Boolean(appliedQuery) || selectedCoverFilter !== 'all',
     filteredBooks,
     handleSearch,
   }
