@@ -92,6 +92,24 @@
     padding-bottom: 20px;
     border-bottom: 1px solid var(--border);
 }
+.detail-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* 좋아요 버튼 */
+.like-btn {
+    cursor: pointer;
+    padding: 0;
+    color: var(--muted);
+    font-size: 28px;
+    transition: color 0.2s ease;
+}
+.like-btn.liked {
+    color: var(--danger);
+}
+
 .detail-title {
     margin: 0;
     font-size: 32px;

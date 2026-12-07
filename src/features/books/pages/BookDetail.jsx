@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {downloadCover} from '../../cover/api/images.js'
 import useBook from '../hooks/useBook.js'
@@ -20,6 +21,8 @@ export default function BookDetail() {
   const toast = useToast()
   const { book, loading, error: loadError } = useBook(id)
   const { deleting, handleDelete } = useDeleteBook(book)
+  // TODO: 좋아요 상태 책별 관리로 교체
+  const [liked, setLiked] = useState(false)
 
   if (loading) return <p>불러오는 중…</p>
   if (!book) {
@@ -77,7 +80,21 @@ export default function BookDetail() {
         
         <div className="detail-body">
           <header className="detail-header">
-            <h2 className="detail-title">{book.title}</h2>
+            <div className="detail-title-row">
+              <h2 className="detail-title">{book.title}</h2>
+              <button
+                type="button"
+                className={`like-btn${liked ? ' liked' : ''}`}
+                onClick={() => setLiked((prev) => !prev)}
+                aria-pressed={liked}
+                aria-label={liked ? '좋아요 취소' : '좋아요'}
+              >
+                <i
+                  className={`bi ${liked ? 'bi-bookmark-heart-fill' : 'bi-bookmark-heart'}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
             <p className="detail-author">
               <span className="detail-label">지은이</span>
               {book.author}
@@ -102,8 +119,6 @@ export default function BookDetail() {
           </div>
 
           <div className="btn-group">
-            
-
             {/* TODO: 수정/삭제 버튼은 작성자만 보이게 */}
             <Link to={`/books/${book.id}/edit`} className="btn btn-primary">수정하기</Link>
             
