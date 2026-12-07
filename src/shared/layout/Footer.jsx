@@ -1,4 +1,4 @@
-import './styles/Footer.css'
+import './styles/Footer.css';
 
 function Footer() {
   return (
@@ -9,7 +9,7 @@ function Footer() {
         <p className="footer-copy">© 2026 KT AIVLE School 2반 6조</p>
       </div>
     </footer>
-  )
+  );
 }
 
-export default Footer
+export default Footer;

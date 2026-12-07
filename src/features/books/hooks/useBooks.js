@@ -1,35 +1,35 @@
-import { useEffect, useState } from 'react'
-import { getBooks } from '../api/books.js'
+import { useEffect, useState } from 'react';
+import { getBooks } from '../api/books.js';
 
 // 도서 목록을 불러오는 훅
 // - 언마운트되면 응답은 무시(cancelled)
 export default function useBooks() {
-  const [books, setBooks] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    let cancelled = false
+    let cancelled = false;
 
     async function loadBooks() {
       try {
-        const data = await getBooks()
-        if (cancelled) return
-        setBooks(Array.isArray(data) ? data : [])
-        setError(null)
+        const data = await getBooks();
+        if (cancelled) return;
+        setBooks(Array.isArray(data) ? data : []);
+        setError(null);
       } catch (err) {
-        if (!cancelled) setError(err.message)
+        if (!cancelled) setError(err.message);
       } finally {
-        if (!cancelled) setLoading(false)
+        if (!cancelled) setLoading(false);
       }
     }
 
-    loadBooks()
+    loadBooks();
 
     return () => {
-      cancelled = true
-    }
-  }, [])
+      cancelled = true;
+    };
+  }, []);
 
-  return { books, loading, error }
+  return { books, loading, error };
 }

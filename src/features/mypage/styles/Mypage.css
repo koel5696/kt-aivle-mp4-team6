@@ -118,8 +118,8 @@
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-areas:
-      "icon logout"
-      "info info";
+      'icon logout'
+      'info info';
     gap: 8px;
     padding: 4px 20px;
   }
