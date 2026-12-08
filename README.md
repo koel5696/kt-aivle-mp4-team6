@@ -151,7 +151,7 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 | No | 기능명 | Method | URL | 인증 필요 | 요청 파라미터 | 응답 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | B-01 | 도서 목록 조회 | GET | `/books` | ❌ | Query: `page`, `limit` (선택) | `200` 도서 배열 (요약: `id`, `title`, `author`, `coverImageUrl`, `createdAt`) | `page` 없으면 **전체**를 최신순으로 반환 (프론트가 검색·정렬·페이지 처리). `page` 있으면 `limit`(기본 8)권씩, 1 미만이면 `400` |
-| B-02 | 도서 상세 조회 | GET | `/books/{id}` | ❌ | Path: `id` | `200` 도서 객체 + `likeCount`, `liked` | 없으면 `404`. 로그인 안 했으면 `liked`는 `false` |
+| B-02 | 도서 상세 조회 | GET | `/books/{id}` | ❌ | Path: `id` | `200` 도서 객체 + `likeCount`, `liked`, `editable` | 없으면 `404`. `editable`은 수정·삭제 가능 여부(작성자 또는 관리자). 로그인 안 했으면 `liked`·`editable`은 `false` |
 | B-03 | 도서 등록 | POST | `/books` | ⭕ | Body: `title`, `author`, `content`, `coverImageUrl`(선택) | `201` 저장된 도서 객체 | 로그인 안 했으면 `401`, `@Valid` 검증 실패 시 `400`. 등록일·수정일·등록 회원은 서버가 기록 |
 | B-04 | 도서 수정 (부분) | PATCH | `/books/{id}` | ⭕ | Path: `id` / Body: 바꿀 필드만 (`title`, `author`, `content`, `coverImageUrl`) | `200` 수정된 도서 객체 | **null이 아닌 값만 반영.** 없으면 `404`, 검증 실패 `400` |
 | B-05 | 도서 삭제 | DELETE | `/books/{id}` | ⭕ | Path: `id` | `204` 본문 없음 | 없으면 `404` |
@@ -211,6 +211,7 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
   "coverImageUrl": "data:image/webp;base64,...",
   "likeCount": 3,
   "liked": false,
+  "editable": true,
   "createdAt": "2026-12-04T01:00:00Z",
   "updatedAt": "2026-12-04T01:00:00Z"
 }
@@ -317,6 +318,7 @@ cp .env.example .env      # Windows: Copy-Item .env.example .env
 
 - IntelliJ에서는 `backend` 폴더를 열고 `BookappApplication`을 실행해도 됩니다.
 - H2 콘솔: `http://localhost:8080/h2-console` (JDBC URL · 계정은 `.env` 값)
+- 관리자 계정: `backend/.env`에 `ADMIN_EMAIL`, `ADMIN_PASSWORD`를 넣으면 서버 시작 시 자동 생성됩니다 (이미 있으면 건너뜀, 비워 두면 생성 안 함). 관리자는 모든 도서를 수정·삭제할 수 있습니다.
 
 **2. 프론트엔드** (저장소 루트, Node.js 22)
 
