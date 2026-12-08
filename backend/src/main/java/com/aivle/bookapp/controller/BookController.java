@@ -80,15 +80,18 @@ public class BookController {
     @PatchMapping("/{id}")
     public ResponseEntity<BookResponse> updateBook(
             @PathVariable Long id,
-            @Valid @RequestBody BookUpdateRequest request
+            @Valid @RequestBody BookUpdateRequest request,
+            @SessionAttribute(name = "LOGIN_USER_ID", required = false) Long loginUserId
     ) {
-        Book updatedBook = bookService.update(id, request);
+        Book updatedBook = bookService.update(id, loginUserId, request);
         return ResponseEntity.ok(BookResponse.from(updatedBook));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteBook(@PathVariable Long id) {
-        bookService.deleteById(id);
+    public ResponseEntity<Void> deleteBook(
+            @PathVariable Long id,
+            @SessionAttribute(name = "LOGIN_USER_ID", required = false) Long loginUserId) {
+        bookService.deleteById(id, loginUserId);
         return ResponseEntity.noContent().build();
     }
 
