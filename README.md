@@ -141,18 +141,18 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 - **Base URL**: `http://localhost:8080`
 - **데이터 형식**: JSON (`Content-Type: application/json`)
-- **인증**: 세션 로그인.
+- **인증**: 세션 로그인. 로그인하면 서버 세션에 회원 id(`LOGIN_USER_ID`)를 저장하고, 브라우저는 세션 쿠키(`JSESSIONID`)를 요청마다 함께 보낸다 (프론트 `credentials: 'include'`, 백엔드 CORS `allowCredentials(true)`)
 - **성공 응답**: 데이터를 감싸지 않고 그대로 반환
-- **실패 응답**: HTTP 상태 코드 + 오류 본문(Problem Details: `status`, `detail`, `code`)
+- **실패 응답**: HTTP 상태 코드 + 오류 본문 `{ status, code, message }`
 - **인증 필요 표시**: ❌ 누구나 / ⭕ 로그인한 회원만
 
 ### 1. 도서 (Book)
 
 | No | 기능명 | Method | URL | 인증 필요 | 요청 파라미터 | 응답 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B-01 | 도서 목록 조회 | GET | `/books` | ❌ | Query: `page`, `limit` (선택) | `200` 도서 배열 | 페이지네이션은 8권씩 기준 |
-| B-02 | 도서 상세 조회 | GET | `/books/{id}` | ❌ | Path: `id` | `200` 도서 객체 | 없으면 `404` |
-| B-03 | 도서 등록 | POST | `/books` | ⭕ | Body: `title`, `author`, `content`, `coverImageUrl`(선택) | `201` 저장된 도서 객체 | `@Valid` 검증 실패 시 `400`. 등록일·수정일·등록 회원은 서버가 기록 |
+| B-01 | 도서 목록 조회 | GET | `/books` | ❌ | Query: `page`, `limit` (선택) | `200` 도서 배열 (요약: `id`, `title`, `author`, `coverImageUrl`, `createdAt`) | `page` 없으면 **전체** 반환 (프론트가 검색·정렬·페이지 처리). `page` 있으면 최신순으로 `limit`(기본 8)권씩, 1 미만이면 `400` |
+| B-02 | 도서 상세 조회 | GET | `/books/{id}` | ❌ | Path: `id` | `200` 도서 객체 + `likeCount`, `liked` | 없으면 `404`. 로그인 안 했으면 `liked`는 `false` |
+| B-03 | 도서 등록 | POST | `/books` | ⭕ | Body: `title`, `author`, `content`, `coverImageUrl`(선택) | `201` 저장된 도서 객체 | 로그인 안 했으면 `401`, `@Valid` 검증 실패 시 `400`. 등록일·수정일·등록 회원은 서버가 기록 |
 | B-04 | 도서 수정 (부분) | PATCH | `/books/{id}` | ⭕ | Path: `id` / Body: 바꿀 필드만 (`title`, `author`, `content`, `coverImageUrl`) | `200` 수정된 도서 객체 | **null이 아닌 값만 반영.** 없으면 `404`, 검증 실패 `400` |
 | B-05 | 도서 삭제 | DELETE | `/books/{id}` | ⭕ | Path: `id` | `204` 본문 없음 | 없으면 `404` |
 
@@ -190,11 +190,12 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 ### 6. 오류 응답
 
-| 상황 | 상태 코드 | code | detail 예시 |
+| 상황 | 상태 코드 | code | message 예시 |
 | --- | --- | --- | --- |
-| 입력값 검증 실패 | `400` | `INVALID_INPUT` | 입력값을 다시 확인해 주세요. (+ `fieldErrors`) |
+| 입력값 검증 실패 · 비밀번호 확인 불일치 | `400` | `INVALID_INPUT` | 입력값을 다시 확인해 주세요. |
 | 로그인 필요 / 로그인 실패 | `401` | `UNAUTHORIZED` | 로그인이 필요해요. |
-| 도서 없음 | `404` | `BOOK_NOT_FOUND` | 도서를 찾을 수 없어요. |
+| 권한 없음 (남의 도서 삭제) | `403` | `BOOK_DELETE_FORBIDDEN` | 도서 삭제 권한이 없습니다. |
+| 도서 없음 · 좋아요 없음 | `404` | `BOOK_NOT_FOUND` / `LIKE_NOT_FOUND` | 요청하신 책을 찾을 수 없어요. |
 | 중복 (이메일, 좋아요) | `409` | `DUPLICATE_EMAIL` / `ALREADY_LIKED` | 이미 사용 중인 이메일이에요. |
 | 서버 오류 | `500` | `INTERNAL_SERVER_ERROR` | 서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요. |
 
@@ -208,13 +209,14 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
   "author": "김하늘",
   "content": "항구 마을에 사는 고양이가 먼 섬으로 떠나는 모험 동화",
   "coverImageUrl": "data:image/webp;base64,...",
+  "likeCount": 3,
+  "liked": false,
   "createdAt": "2026-12-04T01:00:00Z",
   "updatedAt": "2026-12-04T01:00:00Z"
 }
 
-// 실패 — 404 · Content-Type: application/problem+json
-{ "type": "about:blank", "title": "Not Found", "status": 404,
-  "detail": "도서를 찾을 수 없어요.", "instance": "/books/99", "code": "BOOK_NOT_FOUND" }
+// 실패 — 404
+{ "status": 404, "code": "BOOK_NOT_FOUND", "message": "요청하신 책을 찾을 수 없어요." }
 ```
 
 <br>
