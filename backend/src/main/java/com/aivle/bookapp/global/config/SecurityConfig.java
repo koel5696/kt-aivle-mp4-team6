@@ -15,8 +15,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.security.web.csrf.CsrfTokenRepository;
-import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 
 /**
  * React(별도 주소) + REST API 기준의 Spring Security 설정.
@@ -32,8 +30,7 @@ public class SecurityConfig {
             "/favicon.ico",      // 브라우저 아이콘
             "/h2-console/**",    // H2 콘솔 (개발용)
             "/auth/signup",      // 회원가입
-            "/auth/signin",      // 로그인
-            "/auth/csrf"          // CSRF 토큰 발급
+            "/auth/signin"       // 로그인
     };
 
     // 조회(GET)만 로그인 없이 접근 가능
@@ -44,13 +41,10 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http, SecurityContextRepository securityContextRepository,
-            CsrfTokenRepository csrfTokenRepository
+            HttpSecurity http, SecurityContextRepository securityContextRepository
     ) throws Exception {
         return http
-                .csrf(csrf -> csrf
-                        .csrfTokenRepository(csrfTokenRepository)
-                        .ignoringRequestMatchers("/h2-console/**"))
+                .csrf(csrf -> csrf.disable())
                 .securityContext(context -> context.securityContextRepository(securityContextRepository))
                 // WebConfig(CORS) 설정을 Security에서도 사용 (없으면 아무 동작 안 함)
                 .cors(Customizer.withDefaults())
@@ -77,11 +71,6 @@ public class SecurityConfig {
     @Bean
     public SecurityContextRepository securityContextRepository() {
         return new HttpSessionSecurityContextRepository();
-    }
-
-    @Bean
-    public CsrfTokenRepository csrfTokenRepository() {
-        return new HttpSessionCsrfTokenRepository();
     }
 
     // 비밀번호 BCrypt 암호화 (회원가입 · 로그인에서 사용)

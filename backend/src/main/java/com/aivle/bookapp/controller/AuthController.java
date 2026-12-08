@@ -23,10 +23,6 @@ import org.springframework.security.web.authentication.logout.CookieClearingLogo
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
-import org.springframework.security.web.csrf.CsrfToken;
-import org.springframework.security.web.csrf.CsrfTokenRepository;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -41,12 +37,6 @@ public class AuthController {
 
     private final AuthService authService;
     private final SecurityContextRepository securityContextRepository;
-    private final CsrfTokenRepository csrfTokenRepository;
-
-    @GetMapping("/csrf")
-    public ResponseEntity<CsrfToken> csrf(CsrfToken token) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(token);
-    }
 
     @PostMapping(value = "/signup", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<UserResponse> signup(@Valid @RequestBody SignupRequest request) {
@@ -64,7 +54,6 @@ public class AuthController {
         Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
                 user.getId(), null, List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())));
         new ChangeSessionIdAuthenticationStrategy().onAuthentication(authentication, httpRequest, httpResponse);
-        new CsrfAuthenticationStrategy(csrfTokenRepository).onAuthentication(authentication, httpRequest, httpResponse);
 
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
