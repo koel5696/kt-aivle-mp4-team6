@@ -8,6 +8,7 @@
   width: 100%;
   background-color: white;
 }
+
 .header-inner {
   display: flex;
   align-items: center;
@@ -28,9 +29,11 @@
   font-size: 20px;
   transition: transform 160ms ease;
 }
+
 .logo:hover {
   transform: translateY(-2px);
 }
+
 .logo-img {
   width: 52px;
 }
@@ -42,6 +45,7 @@
   cursor: pointer;
   padding: 8px;
 }
+
 .hamburger span {
   display: block;
   width: 25px;
@@ -55,6 +59,7 @@
   display: flex;
   gap: 16px;
 }
+
 .nav a {
   font-weight: 500;
   color: var(--muted);
@@ -63,15 +68,18 @@
     color 160ms ease,
     transform 160ms ease;
 }
+
 .nav a.active {
   color: var(--text);
   font-weight: 800;
 }
+
 .nav a:hover,
 .nav a:focus-visible {
   color: var(--text-subtle);
   transform: translateY(-2px);
 }
+
 .nav a:focus-visible {
   outline: 2px solid var(--text-subtle);
   outline-offset: 4px;
@@ -90,11 +98,13 @@
     color 160ms ease,
     transform 160ms ease;
 }
+
 .nav-login:hover,
 .nav-login:focus-visible {
   color: var(--text-subtle);
   transform: translateY(-2px);
 }
+
 .nav-login:focus-visible {
   outline: 2px solid var(--text-subtle);
   outline-offset: 4px;
@@ -105,6 +115,7 @@
   .logo {
     font-size: 18px;
   }
+
   .logo-img {
     width: 48px;
   }
@@ -123,9 +134,11 @@
   .hamburger.active span:nth-child(1) {
     transform: translateY(8px) rotate(45deg);
   }
+
   .hamburger.active span:nth-child(2) {
     opacity: 0;
   }
+
   .hamburger.active span:nth-child(3) {
     transform: translateY(-8px) rotate(-45deg);
   }
@@ -145,9 +158,11 @@
     border-bottom: 1px solid #eee;
     z-index: 1000;
   }
+
   .nav.open {
     display: flex;
   }
+
   .nav a,
   .nav .nav-login {
     display: block;
@@ -157,7 +172,8 @@
     border-bottom: 1px solid #f1f1f1;
     font-size: 15px;
   }
-  .nav a:last-child {
+
+  .nav > :last-child {
     border-bottom: none;
   }
 }

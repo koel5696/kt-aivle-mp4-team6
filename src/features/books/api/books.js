@@ -1,6 +1,8 @@
 import { ApiError, HTTP_STATUS } from '../../../shared/constants/http.js';
 
-export const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3000';
+// const API_BASE_URL = import.meta.env.VITE_API_BASE;
+// TODO: 로컬주소 사용
+const API_BASE_URL = 'http://localhost:8080';
 
 // 응답 본문(payload)과 헤더를 함께 반환 — 페이지 조회에서 X-Total-Count를 읽기 위함
 // 상태 코드를 사용자에게 보여줄 문구로 변환
@@ -15,7 +17,7 @@ function getErrorMessage(status) {
 async function send(path, { method = 'GET', body } = {}) {
   let res;
   try {
-    res = await fetch(`${API_BASE}${path}`, {
+    res = await fetch(`${API_BASE_URL}${path}`, {
       method,
       // 다른 주소(8080)의 백엔드에도 세션 쿠키를 보내고 받기 위함 (로그인 유지)
       credentials: 'include',
