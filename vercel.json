@@ -1,4 +1,7 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/backend/:path*", "destination": "https://kt-aivle-mp4-team6.onrender.com/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ],
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)backend' ':(exclude).github'"
 }
