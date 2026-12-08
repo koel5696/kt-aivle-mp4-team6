@@ -19,7 +19,7 @@ public class AuthService {
 
     //A-01 회원가입
     @Transactional
-    public User signup(String email, String password, String passwordConfirm, String name, Role role) {
+    public User signup(String email, String password, String passwordConfirm, String name) {
         String adjustedEmail = adjustEmailString(email);
         if(userRepository.existsByEmail(adjustedEmail)){
             throw new UserException(UserErrorCode.DUPLICATE_EMAIL);
@@ -28,7 +28,7 @@ public class AuthService {
             throw new UserException(UserErrorCode.PASSWORD_MISMATCH);
         }
 
-        User newUser = new User(adjustedEmail, passwordEncoder.encode(password), name, role);
+        User newUser = new User(adjustedEmail, passwordEncoder.encode(password), name, Role.USER);
         return userRepository.save(newUser);
     }
 
