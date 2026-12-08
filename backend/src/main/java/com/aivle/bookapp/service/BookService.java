@@ -1,9 +1,13 @@
 package com.aivle.bookapp.service;
 
+import com.aivle.bookapp.domain.User;
+import com.aivle.bookapp.dto.request.BookCreateRequest;
+import com.aivle.bookapp.dto.request.BookUpdateRequest;
 import com.aivle.bookapp.exception.BookErrorCode;
 import com.aivle.bookapp.exception.BookException;
 import com.aivle.bookapp.repository.BookLikeRepository;
 import com.aivle.bookapp.repository.BookRepository;
+import com.aivle.bookapp.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -23,6 +27,7 @@ import java.util.List;
 public class BookService{
     private final BookRepository bookRepository;
     private final BookLikeRepository bookLikeRepository;
+    private final UserRepository userRepository;
 
     //B-01 도서 목록 조회
     public List<Book> findAll(){
@@ -42,16 +47,18 @@ public class BookService{
 
     // B-03 도서 등록
     @Transactional
-    public Book create(Book book){
-        return bookRepository.save(book);
+    public Book create(Long id, BookCreateRequest request){
+        User curUser = userRepository.getReferenceById(id);
+        Book newBook = new Book(request.title(), request.author(), request.content(), request.coverImageUrl(), curUser);
+        return bookRepository.saveAndFlush(newBook);
     }
 
     // B-04 도서 수정
     @Transactional
-    public Book update(Long id, Book book){
+    public Book update(Long id, BookUpdateRequest request){
         Book existing = findById(id);
-        existing.update(book.getTitle(), book.getAuthor(), book.getContent(), book.getCoverImageUrl());
-        return bookRepository.save(existing);
+        existing.update(request.title(), request.author(), request.content(), request.coverImageUrl());
+        return bookRepository.saveAndFlush(existing);
     }
 
     // B-05 도서 삭제
