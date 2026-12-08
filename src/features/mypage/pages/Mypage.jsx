@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '../../../shared/contexts/ToastContext.js';
-import { fetchMyProfile, logout } from '../api/mypage.js';
 import MyBookList from '../components/MyBookList.jsx';
 import LikedBookList from '../components/LikedBookList.jsx';
 import '../../books/styles/BookList.css';
 import '../styles/Mypage.css';
+import { useAuth } from '../../../shared/contexts/AuthContext.js';
 
 const TABS = [
   {
@@ -26,23 +26,18 @@ export default function Mypage() {
   const navigate = useNavigate();
   const toast = useToast();
   const [, setSearchParams] = useSearchParams();
-  const [profile, setProfile] = useState({ name: '', email: '' });
+
+  const { user, loading, logoutState } = useAuth();
   const [activeKey, setActiveKey] = useState(TABS[0].key);
 
-  useEffect(() => {
-    let ignore = false;
-    fetchMyProfile().then((data) => {
-      if (!ignore) setProfile(data);
-    });
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
   async function handleLogout() {
-    await logout();
-    toast.success('로그아웃 되었어요');
-    navigate('/');
+    try {
+      await logoutState();
+      toast.success('로그아웃 되었어요');
+      navigate('/');
+    } catch (error) {
+      toast.error(error.message);
+    }
   }
 
   function handleTabChange(key) {
@@ -52,13 +47,17 @@ export default function Mypage() {
 
   const { Panel } = TABS.find((tab) => tab.key === activeKey);
 
+  if (loading) {
+    return <section className="mypage">사용자 정보를 불러오는 중...</section>;
+  }
+
   return (
     <section className="mypage">
       <div className="mypage-profile">
-        <i className="bi-person-circle" aria-hidden="true" />
+        <i className="bi-person-circle" />
         <div className="mypage-info">
-          <h2 className="mypage-name">{profile.name || '이름'}</h2>
-          <p className="mypage-email">{profile.email || '이메일'}</p>
+          <h2 className="mypage-name">{user?.name || '이름'}</h2>
+          <p className="mypage-email">{user?.email || '이메일'}</p>
         </div>
         <button type="button" className="mypage-logout" onClick={handleLogout}>
           로그아웃
@@ -75,10 +74,7 @@ export default function Mypage() {
             className={`mypage-tab${tab.key === activeKey ? ' is-active' : ''}`}
             onClick={() => handleTabChange(tab.key)}
           >
-            <i
-              className={`${tab.icon} tab-icon ${tab.key === activeKey ? ' is-active' : ''}`}
-              aria-hidden="true"
-            />
+            <i className={`${tab.icon} tab-icon ${tab.key === activeKey ? ' is-active' : ''}`} />
             {tab.label}
           </button>
         ))}

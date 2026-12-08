@@ -1,16 +1,48 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from '../contexts/AuthContext.js';
+import { getUser, logout } from '../../features/mypage/api/mypage.js';
 
-// TODO: 로그인 API 연결 시 새로고침 후에도 유지되도록 초기값(토큰/세션 확인)을 채우기
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const login = useCallback((nextUser) => setUser(nextUser), []);
-  const logout = useCallback(() => setUser(null), []);
+  const fetchUser = useCallback(async () => {
+    try {
+      const data = await getUser();
+      setUser(data);
+      return data;
+    } catch {
+      setUser(null);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchUser();
+  }, [fetchUser]);
+
+  const loginState = useCallback(async () => {
+    return await fetchUser();
+  }, [fetchUser]);
+
+  const logoutState = useCallback(async () => {
+    await logout();
+    setUser(null);
+    return true;
+  }, []);
 
   const value = useMemo(
-    () => ({ user, isLoggedIn: user !== null, login, logout }),
-    [user, login, logout],
+    () => ({
+      user,
+      isLoggedIn: user !== null,
+      loading,
+      loginState,
+      logoutState,
+      fetchUser,
+    }),
+    [user, loading, loginState, logoutState, fetchUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
