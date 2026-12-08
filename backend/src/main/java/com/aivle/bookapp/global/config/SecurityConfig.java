@@ -13,10 +13,12 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 
 /**
  * React(별도 주소) + REST API 기준의 Spring Security 설정.
- * 로그인은 세션 기반이며, 로그인 기능을 만들기 전까지는 모든 요청을 허용한다.
+ * 로그인은 세션 기반이며, 도서 변경과 회원 정보 조회에는 로그인해야 한다.
  */
 @Configuration
 @EnableWebSecurity
@@ -28,7 +30,7 @@ public class SecurityConfig {
             "/favicon.ico",      // 브라우저 아이콘
             "/h2-console/**",    // H2 콘솔 (개발용)
             "/auth/signup",      // 회원가입
-            "/auth/signin"        // 로그인
+            "/auth/signin"       // 로그인
     };
 
     // 조회(GET)만 로그인 없이 접근 가능
@@ -38,10 +40,12 @@ public class SecurityConfig {
     };
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http, SecurityContextRepository securityContextRepository
+    ) throws Exception {
         return http
-                // React가 JSON으로 보내는 POST·PATCH·DELETE가 막히지 않게 CSRF 비활성화
                 .csrf(csrf -> csrf.disable())
+                .securityContext(context -> context.securityContextRepository(securityContextRepository))
                 // WebConfig(CORS) 설정을 Security에서도 사용 (없으면 아무 동작 안 함)
                 .cors(Customizer.withDefaults())
                 // 브라우저 기본 팝업 로그인 · 화면 이동형 폼 로그인 · 기본 로그아웃 끄기 (로그인은 JSON API로 구현 예정)
@@ -53,7 +57,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_URLS).permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET_URLS).permitAll()
-                        // TODO: 로그인 기능 구현 후 .anyRequest().authenticated() 로 변경
+                        .requestMatchers("/books", "/books/**", "/users/me", "/users/me/**", "/auth/signout")
+                        .authenticated()
                         .anyRequest().permitAll()
                 )
                 // 로그인이 필요한 요청에 로그인 화면으로 보내지 않고 401만 응답 (React가 처리)
@@ -61,6 +66,11 @@ public class SecurityConfig {
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
                 )
                 .build();
+    }
+
+    @Bean
+    public SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
     }
 
     // 비밀번호 BCrypt 암호화 (회원가입 · 로그인에서 사용)
