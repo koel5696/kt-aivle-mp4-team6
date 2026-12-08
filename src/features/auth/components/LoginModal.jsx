@@ -4,17 +4,10 @@ import { useAuth } from '../../../shared/contexts/AuthContext.js';
 import useLogin from '../hooks/useLogin.js';
 import '../styles/LoginModal.css';
 
-
 export default function LoginModal({ onClose, onLoginSuccess }) {
   const toast = useToast();
   const { loginState } = useAuth();
-  const { email,
-    setEmail,
-    password,
-    setPassword,
-    error,
-    submitting,
-    handleLogin } = useLogin();
+  const { email, setEmail, password, setPassword, error, submitting, handleLogin } = useLogin();
 
   useModalBehavior(onClose);
 

@@ -12,16 +12,8 @@ const MAX_LENGTH = {
 export default function Signup() {
   const navigate = useNavigate();
   const toast = useToast();
-  const {
-    name,
-    email,
-    password,
-    passwordConfirm,
-    error,
-    submitting,
-    handleChange,
-    handleSignup,
-  } = useSignup();
+  const { name, email, password, passwordConfirm, error, submitting, handleChange, handleSignup } =
+    useSignup();
 
   async function handleSubmit(event) {
     event.preventDefault();
