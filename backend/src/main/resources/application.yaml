@@ -13,7 +13,8 @@ spring:
 
   h2:
     console:
-      enabled: true          # http://localhost:8080/h2-console
+      # 기본은 꺼짐 (배포 시 DB 콘솔이 공개되지 않게). 로컬은 .env에 H2_CONSOLE_ENABLED=true
+      enabled: ${H2_CONSOLE_ENABLED:false}   # 켜면 http://localhost:8080/h2-console
       path: /h2-console
 
   jpa:
@@ -28,7 +29,7 @@ spring:
           time_zone: UTC     # 등록일 · 수정일(Instant)을 UTC로 저장
 
 server:
-  port: 8080                 # 교안 기준
+  port: ${PORT:8080}         # 로컬은 8080(교안 기준), Render는 PORT 환경변수로 지정
   servlet:
     session:
       timeout: 30m           # 세션 로그인 유지 시간

@@ -1,0 +1,21 @@
+# 이미지에 넣지 않을 파일
+# 비밀값 — 배포 환경에서는 Render 환경변수로 주입
+.env
+.env.*
+!.env.example
+
+# 로컬 H2 DB 파일
+data/
+*.mv.db
+*.trace.db
+
+# 빌드 결과물 · 캐시 (이미지 안에서 새로 빌드)
+build/
+.gradle/
+out/
+bin/
+
+# IDE 설정
+.idea/
+.vscode/
+*.iml
