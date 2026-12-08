@@ -2,6 +2,7 @@ package com.aivle.bookapp.controller;
 
 import com.aivle.bookapp.exception.UserErrorCode;
 import com.aivle.bookapp.exception.UserException;
+import com.aivle.bookapp.global.session.SessionConst;
 import com.aivle.bookapp.service.BookLikeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -25,7 +26,7 @@ public class BookLikeController {
     @PostMapping
     public ResponseEntity<Void> like(
             @PathVariable Long id,
-            @SessionAttribute(name = "LOGIN_USER_ID", required = false) Long loginUserId
+            @SessionAttribute(name = SessionConst.LOGIN_USER_ID, required = false) Long loginUserId
     ) {
         bookLikeService.like(requireLogin(loginUserId), id);
         return ResponseEntity.status(HttpStatus.CREATED).build();
@@ -35,7 +36,7 @@ public class BookLikeController {
     @DeleteMapping
     public ResponseEntity<Void> cancelLike(
             @PathVariable Long id,
-            @SessionAttribute(name = "LOGIN_USER_ID", required = false) Long loginUserId
+            @SessionAttribute(name = SessionConst.LOGIN_USER_ID, required = false) Long loginUserId
     ) {
         bookLikeService.cancelLike(requireLogin(loginUserId), id);
         return ResponseEntity.noContent().build();

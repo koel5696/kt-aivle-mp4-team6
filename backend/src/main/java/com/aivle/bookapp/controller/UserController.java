@@ -5,6 +5,7 @@ import com.aivle.bookapp.dto.response.BookSummaryResponse;
 import com.aivle.bookapp.dto.response.UserResponse;
 import com.aivle.bookapp.exception.UserErrorCode;
 import com.aivle.bookapp.exception.UserException;
+import com.aivle.bookapp.global.session.SessionConst;
 import com.aivle.bookapp.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,7 @@ public class UserController {
 
     @GetMapping()
     public ResponseEntity<UserResponse> getMyInfo(
-            @SessionAttribute(name = "LOGIN_USER_ID", required = false) Long loginUserId) {
+            @SessionAttribute(name = SessionConst.LOGIN_USER_ID, required = false) Long loginUserId) {
         signInValidate(loginUserId);
         User profile = userService.getMyInfo(loginUserId);
         return ResponseEntity.ok(UserResponse.from(profile));
@@ -32,7 +33,7 @@ public class UserController {
 
     @GetMapping("/books")
     public ResponseEntity<List<BookSummaryResponse>> getMyBooks(
-            @SessionAttribute(name = "LOGIN_USER_ID", required = false) Long loginUserId) {
+            @SessionAttribute(name = SessionConst.LOGIN_USER_ID, required = false) Long loginUserId) {
         signInValidate(loginUserId);
         List<BookSummaryResponse> books =  userService.getMyBooks(loginUserId).stream()
                 .map(BookSummaryResponse::from)
@@ -43,7 +44,7 @@ public class UserController {
 
     @GetMapping("/liked-books")
     public ResponseEntity<List<BookSummaryResponse>> getMyLikedBooks(
-            @SessionAttribute(name = "LOGIN_USER_ID", required = false) Long loginUserId
+            @SessionAttribute(name = SessionConst.LOGIN_USER_ID, required = false) Long loginUserId
     ) {
         signInValidate(loginUserId);
         List<BookSummaryResponse> likeBooks =  userService.getMyLikedBooks(loginUserId).stream()

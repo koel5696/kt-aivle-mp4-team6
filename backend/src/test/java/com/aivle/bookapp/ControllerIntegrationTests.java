@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.aivle.bookapp.global.session.SessionConst;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -71,7 +72,7 @@ class ControllerIntegrationTests {
         String anonymousId = anonymous.getId();
         MockHttpSession signedIn = signIn(email, anonymous);
         assertThat(signedIn.getId()).isNotEqualTo(anonymousId);
-        assertThat(signedIn.getAttribute("LOGIN_USER_ID")).isInstanceOf(Long.class);
+        assertThat(signedIn.getAttribute(SessionConst.LOGIN_USER_ID)).isInstanceOf(Long.class);
         mvc.perform(get("/users/me").session(signedIn))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(email));
         mvc.perform(post("/auth/signout").session(signedIn))

@@ -7,6 +7,7 @@ import com.aivle.bookapp.dto.response.BookResponse;
 import com.aivle.bookapp.dto.response.BookSummaryResponse;
 import com.aivle.bookapp.exception.UserErrorCode;
 import com.aivle.bookapp.exception.UserException;
+import com.aivle.bookapp.global.session.SessionConst;
 import com.aivle.bookapp.service.BookLikeService;
 import com.aivle.bookapp.service.BookService;
 import jakarta.validation.Valid;
@@ -55,7 +56,7 @@ public class BookController {
     @GetMapping("/{id}")
     public ResponseEntity<BookResponse> getBook(
             @PathVariable Long id,
-            @SessionAttribute(name = "LOGIN_USER_ID", required = false) Long loginUserId
+            @SessionAttribute(name = SessionConst.LOGIN_USER_ID, required = false) Long loginUserId
     ) {
         Book book = bookService.findById(id);
         long likeCount = bookLikeService.countLikes(id);
@@ -67,7 +68,7 @@ public class BookController {
     @PostMapping
     public ResponseEntity<BookResponse> createBook(
             @Valid @RequestBody BookCreateRequest request,
-            @SessionAttribute(name = "LOGIN_USER_ID", required = false) Long loginUserId
+            @SessionAttribute(name = SessionConst.LOGIN_USER_ID, required = false) Long loginUserId
     ) {
         if (loginUserId == null) {
             throw new UserException(UserErrorCode.UNAUTHORIZED);
@@ -81,7 +82,7 @@ public class BookController {
     public ResponseEntity<BookResponse> updateBook(
             @PathVariable Long id,
             @Valid @RequestBody BookUpdateRequest request,
-            @SessionAttribute(name = "LOGIN_USER_ID", required = false) Long loginUserId
+            @SessionAttribute(name = SessionConst.LOGIN_USER_ID, required = false) Long loginUserId
     ) {
         Book updatedBook = bookService.update(id, loginUserId, request);
         return ResponseEntity.ok(BookResponse.from(updatedBook));
@@ -90,7 +91,7 @@ public class BookController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBook(
             @PathVariable Long id,
-            @SessionAttribute(name = "LOGIN_USER_ID", required = false) Long loginUserId) {
+            @SessionAttribute(name = SessionConst.LOGIN_USER_ID, required = false) Long loginUserId) {
         bookService.deleteById(id, loginUserId);
         return ResponseEntity.noContent().build();
     }
