@@ -16,7 +16,7 @@ function pickTone(id) {
   return CLOTH_TONES[hash % CLOTH_TONES.length];
 }
 
-// 목록 카드: 진열대에 세워 둔 표지 + 선반 아래 이름표(제목 · 저자 · 등록일)
+// 목록 카드: 진열대에 세워 둔 표지 + 선반 아래 이름표(제목 · 저자 · 등록일 · 좋아요 수)
 // 클릭하면 표지가 펼쳐진 뒤 상세 페이지로 이동 (헤더의 펼침 효과 스위치로 끌 수 있음)
 export default function BookCard({ book }) {
   const navigate = useNavigate();
@@ -68,6 +68,9 @@ export default function BookCard({ book }) {
         <strong>{book.title}</strong>
         <span>
           {book.author} · {new Date(book.createdAt).toLocaleDateString('ko-KR')}
+        </span>
+        <span className="book-card-likes" aria-label={`좋아요 ${book.likeCount ?? 0}개`}>
+          <i className="bi-bookmark-heart" aria-hidden="true" /> {book.likeCount ?? 0}
         </span>
       </div>
     </Link>

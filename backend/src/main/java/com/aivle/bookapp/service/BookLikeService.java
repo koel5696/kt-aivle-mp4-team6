@@ -11,6 +11,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Map;
+import java.util.stream.Collectors;
+
 
 @Service
 @RequiredArgsConstructor
@@ -45,6 +48,13 @@ public class BookLikeService {
     public long countLikes(Long bookId){
         return bookLikeRepository.countByBook(
                 bookRepository.findById(bookId).orElseThrow(()->new BookException(BookErrorCode.BOOK_NOT_FOUND)));
+    }
+
+    // 책 id → 좋아요 수 (좋아요가 없는 책은 Map에 없음)
+    public Map<Long, Long> countLikesByBook(){
+        return bookLikeRepository.countGroupByBook().stream()
+                .collect(Collectors.toMap(BookLikeRepository.BookLikeCount::getBookId,
+                        BookLikeRepository.BookLikeCount::getLikeCount));
     }
 
     // 로그인한 사용자가 이 책에 좋아요를 눌렀는지 (로그인 안 했으면 false)

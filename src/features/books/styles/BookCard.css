@@ -150,6 +150,10 @@
   text-overflow: ellipsis;
 }
 
+.book-card-tag .book-card-likes i {
+  color: #b5524a;
+}
+
 .book-card:hover .book-card-tag,
 .book-card:focus-visible .book-card-tag {
   border-top-color: var(--accent-hover);

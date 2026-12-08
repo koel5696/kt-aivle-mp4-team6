@@ -13,6 +13,7 @@ import com.aivle.bookapp.service.BookService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,8 +46,9 @@ public class BookController {
                 ? bookService.findAll()
                 : bookService.getPage(page - 1, limit, "id").getContent();
 
+        Map<Long, Long> likeCounts = bookLikeService.countLikesByBook();
         List<BookSummaryResponse> response = books.stream()
-                .map(BookSummaryResponse::from)
+                .map(book -> BookSummaryResponse.from(book, likeCounts))
                 .toList();
 
         return ResponseEntity.ok(response);
