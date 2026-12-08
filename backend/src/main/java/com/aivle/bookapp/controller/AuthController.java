@@ -4,6 +4,7 @@ import com.aivle.bookapp.domain.User;
 import com.aivle.bookapp.dto.request.SigninRequest;
 import com.aivle.bookapp.dto.request.SignupRequest;
 import com.aivle.bookapp.dto.response.UserResponse;
+import com.aivle.bookapp.global.session.SessionConst;
 import com.aivle.bookapp.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -33,7 +34,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class AuthController {
 
-    private static final String LOGIN_USER_ID = "LOGIN_USER_ID";
 
     private final AuthService authService;
     private final SecurityContextRepository securityContextRepository;
@@ -59,7 +59,7 @@ public class AuthController {
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
         securityContextRepository.saveContext(context, httpRequest, httpResponse);
-        httpRequest.getSession().setAttribute(LOGIN_USER_ID, user.getId());
+        httpRequest.getSession().setAttribute(SessionConst.LOGIN_USER_ID, user.getId());
 
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(UserResponse.from(user));
     }

@@ -5,6 +5,8 @@ import com.aivle.bookapp.dto.request.BookCreateRequest;
 import com.aivle.bookapp.dto.request.BookUpdateRequest;
 import com.aivle.bookapp.exception.BookErrorCode;
 import com.aivle.bookapp.exception.BookException;
+import com.aivle.bookapp.exception.UserErrorCode;
+import com.aivle.bookapp.exception.UserException;
 import com.aivle.bookapp.repository.BookLikeRepository;
 import com.aivle.bookapp.repository.BookRepository;
 import com.aivle.bookapp.repository.UserRepository;
@@ -55,16 +57,18 @@ public class BookService{
 
     // B-04 도서 수정
     @Transactional
-    public Book update(Long id, BookUpdateRequest request){
+    public Book update(Long id, Long loginUserId, BookUpdateRequest request){
         Book existing = findById(id);
+        checkEditable(existing, loginUserId);
         existing.update(request.title(), request.author(), request.content(), request.coverImageUrl());
         return bookRepository.saveAndFlush(existing);
     }
 
     // B-05 도서 삭제
     @Transactional
-    public void deleteById(Long id){
+    public void deleteById(Long id, Long loginUserId){
         Book book = findById(id);
+        checkEditable(book, loginUserId);
         try{
             bookLikeRepository.deleteByBook(book);
             bookRepository.deleteById(id);
@@ -82,6 +86,13 @@ public class BookService{
     }
 
 
+    private void checkEditable(Book book, Long loginUserId) {
+        User loginUser = userRepository.findById(loginUserId)
+                .orElseThrow(() -> new UserException(UserErrorCode.UNAUTHORIZED));
+        if (!book.isEditableBy(loginUser)) {
+            throw new BookException(BookErrorCode.BOOK_FORBIDDEN);
+        }
+    }
 
 
 }
