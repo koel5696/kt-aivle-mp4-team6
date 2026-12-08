@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { downloadCover } from '../../cover/api/images.js';
 import useBook from '../hooks/useBook.js';
@@ -6,6 +6,8 @@ import useDeleteBook from '../hooks/useDeleteBook.js';
 import { useToast } from '../../../shared/contexts/ToastContext.js';
 import '../styles/BookDetail.css';
 import NotFound from '../../../shared/pages/NotFound.jsx';
+import LoginModal from '../../auth/components/LoginModal.jsx';
+import useBookLike from '../hooks/useBookLike.js';
 
 // 2026년 11월 23일 형태로 표시
 function formatDate(iso) {
@@ -19,19 +21,24 @@ function formatDate(iso) {
 export default function BookDetail() {
   const { id } = useParams();
   const toast = useToast();
+
   const { book, loading, error: loadError } = useBook(id);
   const { deleting, handleDelete } = useDeleteBook(book);
-  // TODO: 좋아요 상태 책별 관리로 교체
-  const [liked, setLiked] = useState(false);
+
+  const { liked, likeCount, liking, authLoading, loginOpen, setLoginOpen, handleLike } =
+    useBookLike(book);
 
   if (loading) return <p>불러오는 중…</p>;
+
   if (!book) {
     if (loadError === '서버에 연결할 수 없습니다') {
       return <NotFound title="서버에 연결할 수 없어요" desc="잠시 후 다시 시도해주세요." />;
     }
+
     if (loadError && loadError !== '도서를 찾을 수 없습니다') {
       return <NotFound title="도서를 불러오지 못했어요" desc={loadError} />;
     }
+
     return <NotFound title="도서를 찾을 수 없어요" desc="삭제되었거나 존재하지 않는 도서예요." />;
   }
 
@@ -87,7 +94,8 @@ export default function BookDetail() {
               <button
                 type="button"
                 className={`like-btn${liked ? ' liked' : ''}`}
-                onClick={() => setLiked((prev) => !prev)}
+                onClick={handleLike}
+                disabled={liking || authLoading}
                 aria-pressed={liked}
                 aria-label={liked ? '좋아요 취소' : '좋아요'}
               >
@@ -96,6 +104,7 @@ export default function BookDetail() {
                   aria-hidden="true"
                 />
               </button>
+              <span className="like-count">{likeCount}</span>
             </div>
             <p className="detail-author">
               <span className="detail-label">지은이</span>
@@ -120,23 +129,31 @@ export default function BookDetail() {
             <p className="detail-content">{book.content}</p>
           </div>
 
-          <div className="btn-group">
-            {/* TODO: 수정/삭제 버튼은 작성자만 보이게 */}
-            <Link to={`/books/${book.id}/edit`} className="btn btn-primary">
-              수정하기
-            </Link>
+          {book.editable && (
+            <div className="btn-group">
+              <Link to={`/books/${book.id}/edit`} className="btn btn-primary">
+                수정하기
+              </Link>
 
-            <button
-              className="btn btn-danger"
-              type="button"
-              onClick={handleDelete}
-              disabled={deleting}
-            >
-              {deleting ? '삭제 중…' : '삭제'}
-            </button>
-          </div>
+              <button
+                className="btn btn-danger"
+                type="button"
+                onClick={handleDelete}
+                disabled={deleting}
+              >
+                {deleting ? '삭제 중…' : '삭제'}
+              </button>
+            </div>
+          )}
         </div>
       </section>
+
+      {loginOpen && (
+        <LoginModal
+          onClose={() => setLoginOpen(false)}
+          onLoginSuccess={() => setLoginOpen(false)}
+        />
+      )}
     </div>
   );
 }
