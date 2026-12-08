@@ -75,7 +75,15 @@ JSON 형식으로 답변해.
       });
     }
 
-    const result = JSON.parse(data.output_text);
+    const outputText = data.output_text;
+
+    if (!outputText) {
+      console.error('OpenAI 응답:', data);
+      throw new Error('OpenAI 응답에 텍스트가 없습니다.');
+    }
+
+    const result = JSON.parse(outputText);
+
     const validIds = books.map((book) => String(book.id));
 
     const recommendations = (result.recommendations || [])
