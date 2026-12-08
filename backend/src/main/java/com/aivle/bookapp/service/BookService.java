@@ -31,7 +31,7 @@ public class BookService{
 
     //B-01 도서 목록 조회
     public List<Book> findAll(){
-        return bookRepository.findAll();
+        return bookRepository.findAll(Sort.by("id").descending());  // 최신 등록순
     }
 
     public Page<Book> getPage(int page, int size, String sortBy){
@@ -73,7 +73,6 @@ public class BookService{
         }catch(EmptyResultDataAccessException e){
             throw new BookException(BookErrorCode.BOOK_DELETE_GONE);
         }
-
     }
 
     // 도서 검색

@@ -150,7 +150,7 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 | No | 기능명 | Method | URL | 인증 필요 | 요청 파라미터 | 응답 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B-01 | 도서 목록 조회 | GET | `/books` | ❌ | Query: `page`, `limit` (선택) | `200` 도서 배열 (요약: `id`, `title`, `author`, `coverImageUrl`, `createdAt`) | `page` 없으면 **전체** 반환 (프론트가 검색·정렬·페이지 처리). `page` 있으면 최신순으로 `limit`(기본 8)권씩, 1 미만이면 `400` |
+| B-01 | 도서 목록 조회 | GET | `/books` | ❌ | Query: `page`, `limit` (선택) | `200` 도서 배열 (요약: `id`, `title`, `author`, `coverImageUrl`, `createdAt`) | `page` 없으면 **전체**를 최신순으로 반환 (프론트가 검색·정렬·페이지 처리). `page` 있으면 `limit`(기본 8)권씩, 1 미만이면 `400` |
 | B-02 | 도서 상세 조회 | GET | `/books/{id}` | ❌ | Path: `id` | `200` 도서 객체 + `likeCount`, `liked` | 없으면 `404`. 로그인 안 했으면 `liked`는 `false` |
 | B-03 | 도서 등록 | POST | `/books` | ⭕ | Body: `title`, `author`, `content`, `coverImageUrl`(선택) | `201` 저장된 도서 객체 | 로그인 안 했으면 `401`, `@Valid` 검증 실패 시 `400`. 등록일·수정일·등록 회원은 서버가 기록 |
 | B-04 | 도서 수정 (부분) | PATCH | `/books/{id}` | ⭕ | Path: `id` / Body: 바꿀 필드만 (`title`, `author`, `content`, `coverImageUrl`) | `200` 수정된 도서 객체 | **null이 아닌 값만 반영.** 없으면 `404`, 검증 실패 `400` |
