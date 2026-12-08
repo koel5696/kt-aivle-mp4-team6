@@ -371,15 +371,222 @@ kt-aivle-mp4-team6/
 
 ## 🧩 미션별 구현 내용
 
-| 미션 | 구현 내용 |
-|---|---|
-| 1. 기획 · 설계 | 4차 프론트의 `db.json` 구조와 fetch 호출 방식을 분석해 ERD · API 명세 작성, R&R 확정 |
-| 2. 환경설정 · 골격 | Spring Boot 프로젝트(`com.aivle.bookapp`) 생성, H2 · `.env` 설정, CORS(`WebConfig`), Security 기본 설정, `Book` 엔티티 · `BookRepository` 생성 |
-| 3. 조회 API | `GET /books`, `GET /books/{id}` → Postman 테스트 → 프론트 1차 연동 |
-| 4. 등록 · 수정 · 삭제 | `@Valid` 검증, `POST`(201) · `PATCH`(부분 수정) · `DELETE`(204) |
-| 5. 예외 · 트랜잭션 | `BookNotFoundException`, CUD는 `@Transactional`, 조회는 `readOnly = true` |
-| 6. 전역 예외 처리 | `@RestControllerAdvice`로 404 · 400을 Problem Details 형식으로 응답 |
-| 7. AI 표지 흐름 | React → OpenAI → React → `PATCH /books/{id}`로 `coverImageUrl` 저장 |
+| 일차 | 미션 | 구현 내용 |
+|---|---|---|
+| 1일차 | 1. 기획 · 설계 | 4차 프론트의 `db.json` · fetch 호출 분석 → ERD · API 명세(5개 엔드포인트) · R&R |
+| | 2. 환경설정 · 골격 | `com.aivle.bookapp` 생성, Entity → Repository → Service → Controller 골격, CORS · 설정 파일 |
+| 2일차 | 3. 조회 API | `GET /books`(페이지) · `GET /books/{id}`, 생성자 주입, H2 콘솔 · Postman 확인 |
+| | 4. 등록 · 수정 · 삭제 | 요청 DTO + `@Valid` 검증, `POST`(201) · `PATCH`(부분 수정) · `DELETE`(204) |
+| 3일차 | 5. 예외 · 트랜잭션 | 도서 없음 예외, CUD `@Transactional`, 조회 `@Transactional(readOnly = true)` |
+| | 6. 전역 예외 처리 | `@RestControllerAdvice`로 404 · 400 · 500을 같은 형식(`status` · `code` · `message`)으로 응답 |
+| 4일차 | 7. AI 표지 흐름 | React → OpenAI → React → `PATCH /books/{id}`로 `coverImageUrl`(Data URL) 저장 |
+
+<details>
+<summary><b>1일차 · 미션 1 — 기획 · 설계</b></summary>
+
+<br>
+
+**1) 기존 프론트 분석** (4차 `db.json` + fetch 호출)
+
+| 프론트 호출 | 쓰는 필드 | → 백엔드 설계 |
+|---|---|---|
+| 목록 · 상세 조회 (`GET`) | `id`, `title`, `author`, `content`, `coverImageUrl`, `createdAt`, `updatedAt` | `Book` 엔티티 필드로 그대로 사용 |
+| 등록 (`POST`) | `title`, `author`, `content`, `coverImageUrl` | 등록 요청 DTO |
+| 수정 · 표지 저장 (`PATCH`) | 바뀐 필드만 (표지 저장은 `coverImageUrl`만) | 부분 수정 요청 DTO |
+| 삭제 (`DELETE`) | — | `204 No Content` |
+
+**2) ERD** → [🗂 ERD](#-erd-h2) 참고. 입력 길이는 프론트 폼 제한과 맞춤 (제목 50 · 저자 20 · 내용 1000).
+
+**3) API 정의서** → [🔌 API 명세](#-api-명세) 참고. 교안의 5개 엔드포인트를 프론트 호출 방식에 맞춰 설계.
+
+**4) R&R** → [👥 팀원 및 역할](#-팀원-및-역할) 참고.
+
+</details>
+
+<details>
+<summary><b>1일차 · 미션 2 — 환경설정 · 모든 계층 골격</b></summary>
+
+<br>
+
+```
+backend/src/main/java/com/aivle/bookapp
+├── domain/        Book (엔티티)
+├── repository/    BookRepository (JpaRepository<Book, Long>)
+├── service/       BookService
+├── controller/    BookController (@RestController, /books)
+└── global/
+    ├── config/    WebConfig (CORS), SecurityConfig, JpaConfig (등록일 · 수정일 자동 기록)
+    ├── entity/    BaseEntity (createdAt · updatedAt)
+    └── exception/ 공통 오류 코드 · 전역 예외 처리
+```
+
+- **설정 파일** (`application.yaml`): H2 파일 모드, `ddl-auto: update`, 포트 `8080`. 로컬 값은 `.env`에서 읽음 (`.env.example` 제공).
+- **CORS** (`WebConfig`): 프론트 주소(`FRONTEND_ORIGIN`, 기본 `http://localhost:5173`)에서 `GET · POST · PATCH · DELETE` 허용 → 2일차 연동 대비.
+- **Git**: 모든 계층 컴파일 통과 확인 후 초기 커밋. 이후 PR마다 GitHub Actions로 백엔드 빌드 · 테스트 실행.
+
+</details>
+
+<details>
+<summary><b>2일차 · 미션 3 — Repository + Service + 조회 API</b></summary>
+
+<br>
+
+```java
+// BookService — 생성자 주입(@RequiredArgsConstructor), 최신 등록순 페이지 조회
+public Page<Book> getPage(int page, int size, String sortBy) {
+    Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
+    return bookRepository.findAll(pageable);
+}
+```
+
+```java
+// BookController — 엔티티 대신 응답 DTO로 변환해 반환
+@GetMapping
+public ResponseEntity<List<BookSummaryResponse>> getBooks(
+        @RequestParam(defaultValue = "1") @Min(1) int page,
+        @RequestParam(defaultValue = "8") @Min(1) int limit) {
+    Page<Book> result = bookService.getPage(page - 1, limit, "id");
+    return ResponseEntity.ok(result.getContent().stream().map(BookSummaryResponse::from).toList());
+}
+
+@GetMapping("/{id}")
+public ResponseEntity<BookResponse> getBook(@PathVariable Long id) {
+    return ResponseEntity.ok(BookResponse.from(bookService.findById(id)));
+}
+```
+
+- **응답 DTO**: 목록은 `BookSummaryResponse`(내용 제외), 상세는 `BookResponse`. 엔티티를 그대로 내보내지 않아 지연 로딩 오류 · 불필요한 정보 노출을 막음.
+- **확인**: H2 콘솔(`/h2-console`)로 데이터 확인 → Postman으로 두 API 테스트 → 프론트 `.env`의 `VITE_API_BASE`를 `http://localhost:8080`으로 바꿔 1차 연동.
+
+</details>
+
+<details>
+<summary><b>2일차 · 미션 4 — 등록 · 부분 수정 · 삭제 + 검증</b></summary>
+
+<br>
+
+```java
+// 등록 요청 — 제목 · 저자 · 내용 필수, 길이 제한은 프론트 폼과 동일
+public record BookCreateRequest(
+        @NotBlank @Size(max = 50) String title,
+        @NotBlank @Size(max = 20) String author,
+        @NotBlank @Size(max = 1000) String content,
+        String coverImageUrl) {}
+
+// 수정 요청 — 부분 수정이라 null(안 보냄)은 통과, 빈 문자열 · 공백만 있으면 400
+public record BookUpdateRequest(
+        @Pattern(regexp = "(?s).*\\S.*", message = "제목은 비울 수 없습니다.") @Size(max = 50) String title,
+        ...)
+```
+
+```java
+// Book 엔티티 — setter 없이 메서드로만 변경, null인 필드는 그대로 둠
+public void update(String title, String author, String content, String coverImageUrl) {
+    if (title != null) this.title = title;
+    if (author != null) this.author = author;
+    if (content != null) this.content = content;
+    if (coverImageUrl != null) this.coverImageUrl = coverImageUrl;
+}
+```
+
+| API | 처리 | 응답 |
+|---|---|---|
+| `POST /books` | `@Valid`로 검증 후 저장 | `201 Created` + 도서 |
+| `PATCH /books/{id}` | 보낸 필드만 수정 (변경 감지로 저장) | `200 OK` + 도서 |
+| `DELETE /books/{id}` | 해당 도서의 좋아요를 먼저 지운 뒤 도서 삭제 | `204 No Content` |
+
+- **요청 DTO를 쓰는 이유**: 엔티티로 바로 받으면 `id`나 등록자 같은 값을 요청으로 덮어쓸 수 있음 → 받을 필드만 DTO에 정의.
+- **확인**: Postman과 React 화면 양쪽에서 등록 → 수정 → 삭제 동작 확인.
+
+</details>
+
+<details>
+<summary><b>3일차 · 미션 5 — 사용자 정의 예외 + @Transactional</b></summary>
+
+<br>
+
+```java
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)          // 조회 메서드는 기본으로 읽기 전용
+public class BookService {
+
+    public Book findById(Long id) {      // 없으면 사용자 정의 예외 → 404
+        return bookRepository.findById(id)
+                .orElseThrow(() -> new BookException(BookErrorCode.BOOK_NOT_FOUND));
+    }
+
+    @Transactional                       // 등록 · 수정 · 삭제는 쓰기 트랜잭션
+    public void deleteById(Long id) { ... }
+}
+```
+
+- **예외 구조**: `exception/BookException` + `BookErrorCode`(enum). 오류마다 상태 코드 · `code` · 문구를 한곳에서 관리 (`BOOK_NOT_FOUND` → 404).
+- **트랜잭션**: 클래스에 `readOnly = true`를 걸고, CUD 메서드에만 `@Transactional`을 다시 붙임. 삭제 중 실패하면 좋아요 삭제까지 함께 롤백.
+
+</details>
+
+<details>
+<summary><b>3일차 · 미션 6 — 전역 예외 처리 (@RestControllerAdvice)</b></summary>
+
+<br>
+
+```java
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(BookException.class)                    // 도서 없음 → 404
+    public ResponseEntity<ErrorResponse> handleBookException(BookException e) { ... }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)  // 검증 실패 → 400 (첫 필드 오류 문구)
+    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValid(...) { ... }
+
+    @ExceptionHandler(Exception.class)                        // 그 외 → 500 (상세는 서버 로그에만)
+    public ResponseEntity<ErrorResponse> handleException(Exception e) { ... }
+}
+```
+
+```json
+// 오류 응답 형식 (모든 컨트롤러 공통)
+{ "status": 404, "code": "BOOK_NOT_FOUND", "message": "요청하신 책을 찾을 수 없어요." }
+```
+
+| 상황 | 상태 코드 | code |
+|---|---|---|
+| 없는 도서 조회 · 수정 · 삭제 | 404 | `BOOK_NOT_FOUND` |
+| 필수값 누락 · 길이 초과 | 400 | `INVALID_INPUT` |
+| JSON 형식 오류 | 400 | `INVALID_JSON` |
+| 지원하지 않는 메서드 | 405 | `METHOD_NOT_ALLOWED` |
+| 그 외 서버 오류 | 500 | `INTERNAL_SERVER_ERROR` |
+
+- **확인**: Postman으로 위 시나리오를 요청해 상태 코드 확인, React 화면에서 없는 도서 · 입력 오류 안내 확인.
+
+</details>
+
+<details>
+<summary><b>4일차 · 미션 7 — AI 표지 생성 흐름</b></summary>
+
+<br>
+
+```
+[React] 제목 · 저자 · 내용 + API Key 입력
+   → [OpenAI] POST /v1/images/generations (gpt-image-2)
+   → [React] 응답 이미지(base64)를 Data URL로 미리보기
+   → [Backend] PATCH /books/{id}  { "coverImageUrl": "data:image/webp;base64,..." }
+   → [H2] books.cover_image_url (TEXT) 에 저장
+```
+
+```java
+// Book — Data URL은 길어서 VARCHAR 대신 TEXT 컬럼
+@Column(name = "cover_image_url", columnDefinition = "TEXT")
+private String coverImageUrl;
+```
+
+- **표지 저장**: 별도 API 없이 도서 부분 수정(`PATCH /books/{id}`) 사용. 수정 요청에 `coverImageUrl`만 담아 보냄.
+- **OpenAI 호출**: 4차 프론트 코드(`src/features/cover/api/openai.js`) 재사용. API Key는 화면에서만 입력하고 코드 · 서버에 저장하지 않음.
+- **확인**: 등록 → AI 표지 생성 → 저장 → 목록 · 상세 표시 → 수정 · 삭제까지 전체 흐름 확인.
+
+</details>
 
 <br>
 
