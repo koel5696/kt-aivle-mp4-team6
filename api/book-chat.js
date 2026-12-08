@@ -64,8 +64,6 @@ JSON 형식으로 답변해.
     const data = await response.json();
 
     if (!response.ok) {
-      console.error('OpenAI API 오류:', response.status, data);
-
       return res.status(response.status).json({
         error: response.status === 401
           ? 'OpenAI API 키가 올바르지 않습니다.'
@@ -81,8 +79,6 @@ JSON 형식으로 답변해.
       .find((item) => item.type === 'output_text')?.text;
 
     if (!outputText) {
-      console.error('OpenAI 응답:', data);
-
       throw new Error(
         data.incomplete_details?.reason ||
         data.error?.message ||
@@ -102,8 +98,6 @@ JSON 형식으로 답변해.
       recommendations,
     });
   } catch (error) {
-    console.error('Book chat error:', error);
-
     return res.status(500).json({
       error: error.message || '챗봇 응답을 처리하지 못했습니다.',
     });
