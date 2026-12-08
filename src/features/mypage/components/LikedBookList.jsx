@@ -3,20 +3,20 @@ import BookShelf from '../../books/components/BookShelf.jsx';
 import { likedBooks } from '../api/mypage.js';
 
 export default function LikedBookList() {
-  const [books, setBooks] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let ignore = false
+    let ignore = false;
     likedBooks().then((data) => {
-      if (ignore) return
-      setBooks(data)
-      setLoading(false)
-    })
+      if (ignore) return;
+      setBooks(data);
+      setLoading(false);
+    });
     return () => {
-      ignore = true
-    }
-  }, [])
+      ignore = true;
+    };
+  }, []);
 
   if (loading)
     return (
