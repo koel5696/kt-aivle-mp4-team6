@@ -13,11 +13,18 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'OpenAI API 키를 입력해 주세요.' });
     }
 
+    const bookCatalog = books.slice(0, 50).map((book) => ({
+      id: String(book.id),
+      title: book.title,
+      author: book.author,
+      content: String(book.content || '').slice(0, 500),
+    }));
+
     const prompt = `
 너는 '작가의 산책' 도서 추천 챗봇이야.
 
 [도서 목록]
-${JSON.stringify(books)}
+${JSON.stringify(bookCatalog)}
 
 [대화 내용]
 ${messages.map((m) => `${m.role}: ${m.text}`).join('\n')}
