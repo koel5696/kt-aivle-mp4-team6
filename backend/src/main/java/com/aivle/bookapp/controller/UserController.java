@@ -6,6 +6,7 @@ import com.aivle.bookapp.dto.response.UserResponse;
 import com.aivle.bookapp.exception.UserErrorCode;
 import com.aivle.bookapp.exception.UserException;
 import com.aivle.bookapp.global.session.SessionConst;
+import com.aivle.bookapp.service.BookLikeService;
 import com.aivle.bookapp.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.SessionAttribute;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -22,6 +24,7 @@ import java.util.List;
 public class UserController {
 
     private final UserService userService;
+    private final BookLikeService bookLikeService;
 
     @GetMapping()
     public ResponseEntity<UserResponse> getMyInfo(
@@ -35,8 +38,9 @@ public class UserController {
     public ResponseEntity<List<BookSummaryResponse>> getMyBooks(
             @SessionAttribute(name = SessionConst.LOGIN_USER_ID, required = false) Long loginUserId) {
         signInValidate(loginUserId);
+        Map<Long, Long> likeCounts = bookLikeService.countLikesByBook();
         List<BookSummaryResponse> books =  userService.getMyBooks(loginUserId).stream()
-                .map(BookSummaryResponse::from)
+                .map(book -> BookSummaryResponse.from(book, likeCounts))
                 .toList();
         return ResponseEntity.ok(books);
     }
@@ -47,8 +51,9 @@ public class UserController {
             @SessionAttribute(name = SessionConst.LOGIN_USER_ID, required = false) Long loginUserId
     ) {
         signInValidate(loginUserId);
+        Map<Long, Long> likeCounts = bookLikeService.countLikesByBook();
         List<BookSummaryResponse> likeBooks =  userService.getMyLikedBooks(loginUserId).stream()
-                .map(BookSummaryResponse::from)
+                .map(book -> BookSummaryResponse.from(book, likeCounts))
                 .toList();
         return ResponseEntity.ok(likeBooks);
     }
