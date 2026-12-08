@@ -28,7 +28,7 @@ public class SecurityConfig {
             "/favicon.ico",      // 브라우저 아이콘
             "/h2-console/**",    // H2 콘솔 (개발용)
             "/auth/signup",      // 회원가입
-            "/auth/login"        // 로그인
+            "/auth/signin"        // 로그인
     };
 
     // 조회(GET)만 로그인 없이 접근 가능

@@ -65,13 +65,5 @@ public class BookController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/{id}/likes")
-    public ResponseEntity<?> likeBook(@PathVariable Long id) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
-    }
-
-    @DeleteMapping("/{id}/likes")
-    public ResponseEntity<?> unlikeBook(@PathVariable Long id) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
-    }
+    // 좋아요 API는 BookLikeController (/books/{id}/likes)
 }

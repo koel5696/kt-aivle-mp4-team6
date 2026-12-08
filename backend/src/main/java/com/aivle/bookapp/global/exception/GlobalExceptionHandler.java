@@ -1,6 +1,8 @@
 package com.aivle.bookapp.global.exception;
 
 import com.aivle.bookapp.exception.BookException;
+import com.aivle.bookapp.exception.BookLikeException;
+import com.aivle.bookapp.exception.UserException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +27,24 @@ public class GlobalExceptionHandler {
     // 도서 도메인 예외 — ErrorCode의 HTTP 상태 그대로 응답
     @ExceptionHandler(BookException.class)
     public ResponseEntity<ErrorResponse> handleBookException(BookException e) {
+        ErrorCode errorCode = e.getErrorCode();
+        return ResponseEntity
+                .status(errorCode.getStatus())
+                .body(ErrorResponse.of(errorCode));
+    }
+
+    // 좋아요 도메인 예외 — 이미 누름 409, 누른 적 없음 404
+    @ExceptionHandler(BookLikeException.class)
+    public ResponseEntity<ErrorResponse> handleBookLikeException(BookLikeException e) {
+        ErrorCode errorCode = e.getErrorCode();
+        return ResponseEntity
+                .status(errorCode.getStatus())
+                .body(ErrorResponse.of(errorCode));
+    }
+
+    // 회원 도메인 예외 — 로그인 필요 401, 이메일 중복 409 등
+    @ExceptionHandler(UserException.class)
+    public ResponseEntity<ErrorResponse> handleUserException(UserException e) {
         ErrorCode errorCode = e.getErrorCode();
         return ResponseEntity
                 .status(errorCode.getStatus())
