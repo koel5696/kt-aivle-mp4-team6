@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { loginApi } from '../../api/authApi';
+import { login } from '../../api/authApi';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -24,7 +24,7 @@ export default function useLogin() {
     setError(null);
 
     try {
-      const result = await loginApi({
+      const result = await login({
         email: email.trim(),
         password,
       });

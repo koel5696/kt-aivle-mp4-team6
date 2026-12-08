@@ -1,11 +1,13 @@
 import { useToast } from '../../../shared/contexts/ToastContext.js';
 import useModalBehavior from '../../../shared/hooks/useModalBehavior.js';
+import { useAuth } from '../../../shared/contexts/AuthContext.js';
 import useLogin from '../hooks/useLogin.js';
 import '../styles/LoginModal.css';
 
 
 export default function LoginModal({ onClose, onLoginSuccess }) {
   const toast = useToast();
+  const { loginState } = useAuth();
   const { email,
     setEmail,
     password,
@@ -22,6 +24,8 @@ export default function LoginModal({ onClose, onLoginSuccess }) {
     const result = await handleLogin();
 
     if (!result) return;
+
+    await loginState();
 
     toast.success('로그인되었어요');
     onLoginSuccess?.(result);
