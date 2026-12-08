@@ -5,8 +5,6 @@ import com.aivle.bookapp.dto.request.BookCreateRequest;
 import com.aivle.bookapp.dto.request.BookUpdateRequest;
 import com.aivle.bookapp.exception.BookErrorCode;
 import com.aivle.bookapp.exception.BookException;
-import com.aivle.bookapp.exception.UserErrorCode;
-import com.aivle.bookapp.exception.UserException;
 import com.aivle.bookapp.repository.BookLikeRepository;
 import com.aivle.bookapp.repository.BookRepository;
 import com.aivle.bookapp.repository.UserRepository;
@@ -33,7 +31,7 @@ public class BookService{
 
     //B-01 도서 목록 조회
     public List<Book> findAll(){
-        return bookRepository.findAll(Sort.by("id").descending());   // 최신 등록순 (페이지 조회와 같은 순서)
+        return bookRepository.findAll();
     }
 
     public Page<Book> getPage(int page, int size, String sortBy){
@@ -50,9 +48,7 @@ public class BookService{
     // B-03 도서 등록
     @Transactional
     public Book create(Long id, BookCreateRequest request){
-        // 로그인 전(id == null)이면 등록자 없이 저장, 있으면 실제 회원인지 확인 (없는 id면 401)
-        User curUser = (id == null) ? null
-                : userRepository.findById(id).orElseThrow(() -> new UserException(UserErrorCode.UNAUTHORIZED));
+        User curUser = userRepository.getReferenceById(id);
         Book newBook = new Book(request.title(), request.author(), request.content(), request.coverImageUrl(), curUser);
         return bookRepository.saveAndFlush(newBook);
     }
