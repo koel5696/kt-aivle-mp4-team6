@@ -38,10 +38,10 @@ public class AuthService {
     // A-02 로그인
     public User signin(SigninRequest request){
         User user = userRepository.findByEmail(adjustEmailString(request.email())).orElseThrow(
-                ()-> new UserException(UserErrorCode.UNAUTHORIZED));
+                ()-> new UserException(UserErrorCode.LOGIN_FAIL));
 
         if(!passwordEncoder.matches(request.password(), user.getPassword())){
-            throw new UserException(UserErrorCode.UNAUTHORIZED);
+            throw new UserException(UserErrorCode.LOGIN_FAIL);
         }
         return user;
     }
