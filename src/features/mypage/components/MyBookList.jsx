@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import BookShelf from '../../books/components/BookShelf.jsx';
-import { fetchMyBooks } from '../api/mypage.js';
+import { myBooks } from '../api/mypage.js';
 
 export default function MyBookList() {
   const [books, setBooks] = useState([]);
@@ -8,7 +8,7 @@ export default function MyBookList() {
 
   useEffect(() => {
     let ignore = false;
-    fetchMyBooks().then((data) => {
+    myBooks().then((data) => {
       if (ignore) return;
       setBooks(data);
       setLoading(false);
