@@ -43,10 +43,10 @@
 |---|---|
 | Frontend | React 19, Vite, React Router, fetch API |
 | Backend | Java 17, Spring Boot 4.2, Spring MVC, Spring Data JPA, Spring Security(세션), Validation, Lombok |
-| Database | H2 (파일 모드) |
-| AI | OpenAI API — GPT Image 2 (프론트에서 직접 호출) |
+| Database | H2 (로컬: 파일 모드 / 배포: 컨테이너 안 파일, 재시작 시 초기화) |
+| AI | OpenAI API — GPT Image 2 표지 생성(프론트에서 직접 호출), 도서 추천 챗봇(Vercel 함수) |
 | 협업 | GitHub (이슈 · PR 템플릿), GitHub Actions CI (프론트: lint → build / 백엔드: Gradle build · test) |
-| 배포 | Vercel (프론트엔드) |
+| 배포 | Vercel (프론트엔드 · 챗봇 함수), Render (백엔드, Docker) — `main` 머지 시 자동 배포 |
 
 <br>
 
@@ -64,6 +64,16 @@
 - OpenAI는 **프론트에서 직접 호출**하고, 백엔드는 생성된 표지(Data URL)를 저장만 합니다. 백엔드는 API Key를 다루지 않습니다.
 - 프론트(5173)와 백엔드(8080)는 주소가 달라 **CORS**를 허용합니다 (`WebConfig`).
 
+**배포 구성**
+```
+[브라우저] ──▶ https://kt-aivle-mp4-team6.vercel.app (Vercel)
+                 ├─ /                → React 화면 (index.html)
+                 ├─ /api/book-chat   → 챗봇 함수 (사용자가 입력한 API Key로 OpenAI 호출)
+                 └─ /backend/*       → rewrite 프록시 ──▶ https://kt-aivle-mp4-team6.onrender.com (Render · Spring Boot · H2)
+```
+- 프론트는 `VITE_API_BASE=/backend`로 **같은 도메인**에 요청하고, Vercel이 Render로 넘겨 줍니다. 브라우저 입장에서는 같은 사이트라 `SameSite=Lax` 세션 쿠키가 그대로 전송됩니다.
+- Render 무료 플랜이라 **15분 동안 요청이 없으면 서버가 잠들고**, 깨어나거나 백엔드가 다시 배포되면 H2 데이터가 초기화됩니다. 잠든 뒤 첫 요청은 30초~1분 정도 걸립니다.
+
 <br>
 
 ## ✨ 주요 기능
@@ -72,7 +82,7 @@
 
 #### 도서 목록 조회
 - 등록된 도서를 책장 카드로 한눈에 확인
-- 카드에 **표지 · 제목 · 저자 · 등록일** 표시 (표지가 없으면 제목·저자가 적힌 기본 표지)
+- 카드에 **표지 · 제목 · 저자 · 등록일 · 좋아요 수** 표시 (표지가 없으면 제목·저자가 적힌 기본 표지)
 - 카드 클릭 시 상세 페이지로 이동
 
 #### 도서 상세 조회
@@ -105,9 +115,13 @@
 
 | 기능 | 설명 | 상태 |
 |---|---|---|
-| 회원가입 · 로그인 · 로그아웃 | 이메일 · 비밀번호, Spring Security 세션 로그인 | 예정 |
-| 좋아요 | 로그인한 회원만, 책마다 한 번씩 누르고 취소 | 예정 |
-| 내 정보 | 내 정보, 내가 등록한 책, 내가 좋아요한 책 | 예정 |
+| 회원가입 · 로그인 · 로그아웃 | 이메일 · 비밀번호(BCrypt), Spring Security 세션 로그인. 로그인은 헤더의 로그인 창, 새로고침해도 로그인 유지 | 완료 |
+| 권한 | 도서 등록·좋아요는 로그인한 회원만. 수정·삭제는 등록한 본인 또는 관리자만(아니면 `403`), 상세의 `editable`로 버튼 표시 여부 결정 | 완료 |
+| 관리자 | 서버 시작 시 환경변수(`ADMIN_EMAIL`, `ADMIN_PASSWORD`)로 관리자 계정 자동 생성, 모든 도서 수정·삭제 가능 | 완료 |
+| 좋아요 | 로그인한 회원만, 책마다 한 번씩 누르고 취소. 목록 카드 · 상세에 좋아요 수 표시 | 완료 |
+| 내 정보 | 내 정보, 내가 등록한 책, 내가 좋아요한 책 (`/mypage`) | 완료 |
+| AI 도서 챗봇 | 목록 화면에서 등록된 도서를 바탕으로 추천·질문 답변 (사용자 API Key 사용, Vercel 함수) | 완료 |
+| 배포 | 프론트 Vercel + 백엔드 Render, Vercel 프록시로 세션 쿠키 유지 | 완료 |
 
 ### 공통 · 부가 기능
 
@@ -139,7 +153,7 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 ## 🔌 API 명세
 
-- **Base URL**: `http://localhost:8080`
+- **Base URL**: 로컬 `http://localhost:8080` / 배포 `https://kt-aivle-mp4-team6.vercel.app/backend` (Vercel 프록시 → Render)
 - **데이터 형식**: JSON (`Content-Type: application/json`)
 - **인증**: 세션 로그인. 로그인하면 서버 세션에 회원 id(`LOGIN_USER_ID`)를 저장하고, 브라우저는 세션 쿠키(`JSESSIONID`)를 요청마다 함께 보낸다 (프론트 `credentials: 'include'`, 백엔드 CORS `allowCredentials(true)`)
 - **성공 응답**: 데이터를 감싸지 않고 그대로 반환
@@ -150,11 +164,11 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 | No | 기능명 | Method | URL | 인증 필요 | 요청 파라미터 | 응답 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B-01 | 도서 목록 조회 | GET | `/books` | ❌ | Query: `page`, `limit` (선택) | `200` 도서 배열 (요약: `id`, `title`, `author`, `coverImageUrl`, `createdAt`) | `page` 없으면 **전체**를 최신순으로 반환 (프론트가 검색·정렬·페이지 처리). `page` 있으면 `limit`(기본 8)권씩, 1 미만이면 `400` |
+| B-01 | 도서 목록 조회 | GET | `/books` | ❌ | Query: `page`, `limit` (선택) | `200` 도서 배열 (요약: `id`, `title`, `author`, `coverImageUrl`, `likeCount`, `createdAt`) | `page` 없으면 **전체**를 최신순으로 반환 (프론트가 검색·정렬·페이지 처리). `page` 있으면 `limit`(기본 8)권씩, 1 미만이면 `400` |
 | B-02 | 도서 상세 조회 | GET | `/books/{id}` | ❌ | Path: `id` | `200` 도서 객체 + `likeCount`, `liked`, `editable` | 없으면 `404`. `editable`은 수정·삭제 가능 여부(작성자 또는 관리자). 로그인 안 했으면 `liked`·`editable`은 `false` |
 | B-03 | 도서 등록 | POST | `/books` | ⭕ | Body: `title`, `author`, `content`, `coverImageUrl`(선택) | `201` 저장된 도서 객체 | 로그인 안 했으면 `401`, `@Valid` 검증 실패 시 `400`. 등록일·수정일·등록 회원은 서버가 기록 |
-| B-04 | 도서 수정 (부분) | PATCH | `/books/{id}` | ⭕ | Path: `id` / Body: 바꿀 필드만 (`title`, `author`, `content`, `coverImageUrl`) | `200` 수정된 도서 객체 | **null이 아닌 값만 반영.** 없으면 `404`, 검증 실패 `400` |
-| B-05 | 도서 삭제 | DELETE | `/books/{id}` | ⭕ | Path: `id` | `204` 본문 없음 | 없으면 `404` |
+| B-04 | 도서 수정 (부분) | PATCH | `/books/{id}` | ⭕ | Path: `id` / Body: 바꿀 필드만 (`title`, `author`, `content`, `coverImageUrl`) | `200` 수정된 도서 객체 | **null이 아닌 값만 반영.** 본인 책이 아니면 `403`(관리자는 허용), 없으면 `404`, 검증 실패 `400` |
+| B-05 | 도서 삭제 | DELETE | `/books/{id}` | ⭕ | Path: `id` | `204` 본문 없음 | 본인 책이 아니면 `403`(관리자는 허용), 없으면 `404`. 좋아요도 함께 삭제 |
 
 ### 2. AI 표지 (Cover)
 
@@ -184,9 +198,9 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 | No | 기능명 | Method | URL | 인증 필요 | 요청 파라미터 | 응답 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| U-01 | 로그인한 사용자 정보 | GET | `/users/me` | ⭕ | - | `200` `id`, `email`, `name` | 로그인 안 했으면 `401`. 새로고침 후 로그인 상태 확인용 |
-| U-02 | 내가 등록한 도서 | GET | `/users/me/books` | ⭕ | Query: `page`, `limit` (선택) | `200` 도서 배열 |  |
-| U-03 | 내가 좋아요한 도서 | GET | `/users/me/liked-books` | ⭕ | Query: `page`, `limit` (선택) | `200` 도서 배열 |  |
+| U-01 | 로그인한 사용자 정보 | GET | `/users/me` | ⭕ | - | `200` `id`, `email`, `name`, `role`, `createdAt` | 로그인 안 했으면 `401`. 새로고침 후 로그인 상태 확인용 |
+| U-02 | 내가 등록한 도서 | GET | `/users/me/books` | ⭕ | - | `200` 도서 배열 (B-01과 같은 요약 형식) | 최신 등록순 |
+| U-03 | 내가 좋아요한 도서 | GET | `/users/me/liked-books` | ⭕ | - | `200` 도서 배열 (B-01과 같은 요약 형식) | 최근 좋아요순 |
 
 ### 6. 오류 응답
 
@@ -242,11 +256,14 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 | 경로 | 화면 | 설명 |
 |---|---|---|
-| `/` | 도서 목록 | 책장 카드, 검색·필터, 페이지네이션, `[신규 등록]` |
-| `/books/new` | 도서 등록 | 제목 · 저자 · 내용 폼 + AI 표지 만들기 |
-| `/books/:id` | 도서 상세 | 도서 정보, 다운로드 · 수정 · 삭제, AI 표지 만들기(생성 즉시 저장) |
+| `/` | 도서 목록 | 책장 카드(좋아요 수), 검색·필터, 페이지네이션, `[신규 등록]`, AI 도서 챗봇 |
+| `/books/new` | 도서 등록 | 제목 · 저자 · 내용 폼 + AI 표지 만들기 (로그인 필요) |
+| `/books/:id` | 도서 상세 | 도서 정보, 좋아요, 다운로드 · 수정 · 삭제(권한 있을 때만), AI 표지 만들기(생성 즉시 저장) |
 | `/books/:id/edit` | 도서 수정 | 기존 값이 채워진 수정 폼 + AI 표지 만들기 |
-| 그 외 | 404 | 잘못된 경로 안내 |
+| `/signup` | 회원가입 | 이메일 · 비밀번호 · 비밀번호 확인 · 이름 (로그인한 상태면 접근 불가) |
+| `/mypage` | 내 정보 | 내 정보, 내가 등록한 책, 내가 좋아요한 책 (로그인 필요) |
+| (헤더) | 로그인 창 | 헤더의 `[로그인]`으로 여는 모달. 로그인 상태면 이름 · `[로그아웃]` 표시 |
+| 그 외 | 404 · 403 | 잘못된 경로 안내, 로그인 필요 · 권한 없음 안내 |
 
 **화면 흐름**
 ```
@@ -319,7 +336,7 @@ cp .env.example .env      # Windows: Copy-Item .env.example .env
 ```
 
 - IntelliJ에서는 `backend` 폴더를 열고 `BookappApplication`을 실행해도 됩니다.
-- H2 콘솔: `http://localhost:8080/h2-console` (JDBC URL · 계정은 `.env` 값)
+- H2 콘솔: `http://localhost:8080/h2-console` (JDBC URL · 계정은 `.env` 값). 배포 환경에서 공개되지 않도록 기본은 꺼져 있어, 로컬은 `.env`에 `H2_CONSOLE_ENABLED=true`가 필요합니다.
 - 관리자 계정: `backend/.env`에 `ADMIN_EMAIL`, `ADMIN_PASSWORD`를 넣으면 서버 시작 시 자동 생성됩니다 (이미 있으면 건너뜀, 비워 두면 생성 안 함). 관리자는 모든 도서를 수정·삭제할 수 있습니다.
 
 **2. 프론트엔드** (저장소 루트, Node.js 22)
@@ -329,7 +346,7 @@ npm install
 npm run dev               # → http://localhost:5173
 ```
 
-- 루트 `.env`에 `VITE_API_BASE=http://localhost:8080`을 넣어 백엔드와 연결합니다.
+- 백엔드 주소는 `VITE_API_BASE` 환경변수로 정합니다. 없으면 `http://localhost:8080`을 씁니다 (배포는 `/backend`).
 - OpenAI API Key는 화면의 AI 표지 만들기 칸에 직접 입력합니다. (코드 · GitHub에 올리지 않음)
 
 <br>
@@ -343,34 +360,41 @@ kt-aivle-mp4-team6/
 │
 ├── backend/                  # ── 백엔드 (Spring Boot) · 개발 규칙은 backend/README.md ──
 │   ├── build.gradle
+│   ├── Dockerfile            # Render 배포용 (JDK로 빌드 → JRE로 실행)
 │   ├── .env.example          # 환경변수 예시 (.env는 커밋 X)
 │   └── src/main/
 │       ├── java/com/aivle/bookapp/
 │       │   ├── BookappApplication.java
-│       │   ├── domain/          # 엔티티 (Book)
-│       │   ├── repository/      # BookRepository
-│       │   ├── service/ · controller/ · dto/   # (추가 예정)
+│       │   ├── controller/      # Book, BookLike, Auth, User
+│       │   ├── service/         # BookService, BookLikeService, AuthService, UserService
+│       │   ├── repository/      # Book, BookLike, User
+│       │   ├── domain/          # 엔티티 Book, User, BookLike, Role(USER · ADMIN)
+│       │   ├── dto/             # request(등록 · 수정 · 회원가입 · 로그인) / response(Book, BookSummary, User)
+│       │   ├── exception/       # 도메인별 예외 + ErrorCode (Book, BookLike, User)
+│       │   ├── admin/initializer/  # AdminInitializer (서버 시작 시 관리자 계정 생성)
 │       │   └── global/
-│       │       ├── config/      # WebConfig(CORS), SecurityConfig, JpaConfig
+│       │       ├── config/      # WebConfig(CORS), SecurityConfig(세션 인증), JpaConfig
 │       │       ├── entity/      # BaseEntity (등록일 · 수정일)
-│       │       ├── exception/   # ErrorCode, CommonErrorCode
+│       │       ├── exception/   # ErrorCode, CommonErrorCode, ErrorResponse, GlobalExceptionHandler
+│       │       ├── session/     # SessionConst (세션 키 상수)
 │       │       └── logging/     # RequestLoggingFilter
 │       └── resources/application.yaml
 │
+├── api/book-chat.js          # ── Vercel 함수: AI 도서 챗봇 ──
 ├── index.html                # ── 프론트엔드 (React) ──
 ├── package.json
 ├── vite.config.js
-├── vercel.json
+├── vercel.json               # SPA rewrite + /backend → Render 프록시
 ├── public/                   # 파비콘, 로고
 └── src/
     ├── App.jsx · main.jsx · index.css
-    ├── api/                  # books.js(API_BASE, CRUD) · images.js · openai.js
-    ├── components/           # Header, Footer, BookCard, BookForm, CoverGenerator, Pagination, ToastProvider
-    ├── constants/http.js
-    ├── contexts/ToastContext.js
-    ├── hooks/                # useBook, useBookOpenEffect
-    ├── styles/
-    └── pages/                # BookList, BookDetail, BookCreate, BookEdit, NotFound
+    ├── features/             # 기능별 폴더 (api · components · hooks · pages · styles)
+    │   ├── books/            # 목록 · 상세 · 등록 · 수정, 좋아요, 챗봇
+    │   ├── cover/            # AI 표지 만들기 (OpenAI 호출, 이미지 변환)
+    │   ├── auth/             # 회원가입 페이지, 로그인 모달
+    │   ├── mypage/           # 내 정보 · 내가 등록한 책 · 좋아요한 책
+    │   └── api/              # authApi (로그인 · 회원가입 · 로그아웃 · 내 정보)
+    └── shared/               # 공통: 레이아웃(Header · Footer), AuthProvider · 권한 라우트, Toast, Pagination, 404 · 403 페이지
 ```
 
 <br>
