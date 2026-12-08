@@ -5,6 +5,7 @@ export const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3000'
 // 응답 본문(payload)과 헤더를 함께 반환 — 페이지 조회에서 X-Total-Count를 읽기 위함
 // 상태 코드를 사용자에게 보여줄 문구로 변환
 function getErrorMessage(status) {
+  if (status === HTTP_STATUS.UNAUTHORIZED) return '로그인이 필요해요';
   if (status === HTTP_STATUS.NOT_FOUND) return '해당 도서를 찾을 수 없어요';
   if (status >= HTTP_STATUS.INTERNAL_SERVER_ERROR)
     return '서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요';
@@ -16,6 +17,8 @@ async function send(path, { method = 'GET', body } = {}) {
   try {
     res = await fetch(`${API_BASE}${path}`, {
       method,
+      // 다른 주소(8080)의 백엔드에도 세션 쿠키를 보내고 받기 위함 (로그인 유지)
+      credentials: 'include',
       headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });

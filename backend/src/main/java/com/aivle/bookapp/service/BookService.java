@@ -31,7 +31,7 @@ public class BookService{
 
     //B-01 도서 목록 조회
     public List<Book> findAll(){
-        return bookRepository.findAll(Sort.by("id").descending());
+        return bookRepository.findAll(Sort.by("id").descending());  // 최신 등록순
     }
 
     public Page<Book> getPage(int page, int size, String sortBy){
