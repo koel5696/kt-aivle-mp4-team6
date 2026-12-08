@@ -1,7 +1,7 @@
-import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useToast } from '../../../shared/contexts/ToastContext.js';
 import '../styles/Signup.css';
+import useSignup from '../hooks/useSignup.js';
 
 const MAX_LENGTH = {
   name: 20,
@@ -9,63 +9,29 @@ const MAX_LENGTH = {
   password: 30,
 };
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// 입력값 검증 — 문제가 있으면 안내 문구, 없으면 null
-function validate({ name, email, password, passwordConfirm }) {
-  if (!name.trim() || !email.trim() || !password || !passwordConfirm) {
-    return '모든 항목을 입력하세요.';
-  }
-  if (!EMAIL_PATTERN.test(email.trim())) {
-    return '올바른 이메일 형식이 아니에요.';
-  }
-  if (password.length < 8) {
-    return '비밀번호는 8자 이상이어야 해요.';
-  }
-  if (password !== passwordConfirm) {
-    return '비밀번호가 일치하지 않아요.';
-  }
-  return null;
-}
-
 export default function Signup() {
   const navigate = useNavigate();
   const toast = useToast();
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-    passwordConfirm: '',
-  });
-  const [error, setError] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
-
-  const { name, email, password, passwordConfirm } = form;
-
-  function handleChange(event) {
-    const { name, value } = event.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  }
+  const {
+    name,
+    email,
+    password,
+    passwordConfirm,
+    error,
+    submitting,
+    handleChange,
+    handleSignup,
+  } = useSignup();
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const message = validate(form);
-    if (message) {
-      setError(message);
-      return;
-    }
 
-    setSubmitting(true);
-    setError(null);
+    const result = await handleSignup();
 
-    try {
-      // TODO: 회원가입 API 호출 예정
-      toast.success(`${name.trim()}님, 가입을 환영해요`);
-      navigate('/');
-    } catch (err) {
-      toast.error(`회원가입에 실패했어요 (${err.message})`);
-      setSubmitting(false);
-    }
+    if (!result) return;
+
+    toast.success(`${name.trim()}님, 가입을 환영해요`);
+    navigate('/');
   }
 
   return (
