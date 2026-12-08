@@ -1,8 +1,6 @@
 import { ApiError, HTTP_STATUS } from '../../../shared/constants/http.js';
 
-// const API_BASE_URL = import.meta.env.VITE_API_BASE;
-// TODO: 로컬주소 사용
-const API_BASE_URL = 'http://localhost:8080';
+const API_BASE_URL = import.meta.env.VITE_API_BASE ?? 'http://localhost:8080';
 
 // 응답 본문(payload)과 헤더를 함께 반환 — 페이지 조회에서 X-Total-Count를 읽기 위함
 // 상태 코드를 사용자에게 보여줄 문구로 변환

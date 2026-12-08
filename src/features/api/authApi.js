@@ -1,6 +1,4 @@
-// const API_BASE_URL = import.meta.env.VITE_API_BASE;
-// TODO: 로컬주소 사용
-const API_BASE_URL = 'http://localhost:8080';
+const API_BASE_URL = import.meta.env.VITE_API_BASE ?? 'http://localhost:8080';
 
 export async function login(data) {
   const response = await fetch(`${API_BASE_URL}/auth/signin`, {
