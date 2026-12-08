@@ -54,10 +54,8 @@
   --shelf-pad: 24px;
   --shelf-gap: 40px;
   --ledge-h: 22px;
-  --cover-w: min(
-    171px,
-    calc((100cqw - var(--shelf-pad) * 2 - var(--shelf-gap) * (var(--cols) - 1)) / var(--cols))
-  );
+  --cover-w: min(171px,
+      calc((100cqw - var(--shelf-pad) * 2 - var(--shelf-gap) * (var(--cols) - 1)) / var(--cols)));
   --cover-h: calc(var(--cover-w) * 1.526);
 
   position: relative;
@@ -79,14 +77,12 @@
   height: var(--ledge-h);
   z-index: 0;
 
-  background: linear-gradient(
-    180deg,
-    #e3c9a1 0,
-    #e3c9a1 4px,
-    #c39a68 5px,
-    #a77d4b 65%,
-    #8c6539 100%
-  );
+  background: linear-gradient(180deg,
+      #e3c9a1 0,
+      #e3c9a1 4px,
+      #c39a68 5px,
+      #a77d4b 65%,
+      #8c6539 100%);
   border-radius: 3px;
   box-shadow:
     0 12px 16px -8px rgba(60, 38, 15, 0.45),
@@ -95,7 +91,7 @@
   pointer-events: none;
 }
 
-.book-shelf > .book-card {
+.book-shelf>.book-card {
   position: relative;
   z-index: 1;
   flex: 0 0 auto;
@@ -218,6 +214,10 @@
   padding: 0 12px;
   border-color: var(--border-warm);
   font-weight: 400;
+}
+
+.book-list-filters select {
+  cursor: pointer;
 }
 
 .book-list-filters input:hover,
