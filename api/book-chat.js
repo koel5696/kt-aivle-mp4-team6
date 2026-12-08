@@ -57,10 +57,14 @@ JSON 형식으로 답변해.
     const data = await response.json();
 
     if (!response.ok) {
+      console.error('OpenAI API 오류:', response.status, data);
+
       return res.status(response.status).json({
         error: response.status === 401
           ? 'OpenAI API 키가 올바르지 않습니다.'
-          : 'OpenAI API 요청에 실패했습니다.',
+          : response.status === 429
+            ? 'API 사용 한도를 초과했습니다. 결제 설정을 확인해 주세요.'
+            : data.error?.message || 'OpenAI API 요청에 실패했습니다.',
       });
     }
 
