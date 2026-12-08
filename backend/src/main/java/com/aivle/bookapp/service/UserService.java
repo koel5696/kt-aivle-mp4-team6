@@ -9,8 +9,6 @@ import com.aivle.bookapp.repository.BookRepository;
 import com.aivle.bookapp.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,15 +32,14 @@ public class UserService {
     //U-02 내가 등록한 도서 목록
     public List<Book> getMyBooks(Long userId) {
         User user = findById(userId);
-//        return bookRepository.findByUser(user, Sort.by("created_at").descending());
-        return bookRepository.findByUser(user);
+        return bookRepository.findByUser(user, Sort.by("id").descending());
     }
 
     // U-03 내가 좋아요한 도서목록
     public List<Book> getMyLikedBooks(Long userId) {
         User user = findById(userId);
-//        return bookLikeRepository.findByLikesUser(user, Sort.by("created_at").descending());
-        return bookLikeRepository.findByUser(user).stream().map(BookLike::getBook).toList();
+        return bookLikeRepository.findByUser(user, Sort.by("id").descending())
+                .stream().map(BookLike::getBook).toList();
     }
 
     public User findById(Long id) {
