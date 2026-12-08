@@ -36,9 +36,9 @@ public class BookService{
         return bookRepository.findAll(Sort.by("id").descending());  // 최신 등록순
     }
 
-    public Page<Book> getPage(int page, int size, String sortBy){
+    public Page<Book> getPage(int page, int limit, String sortBy){
         Sort sort = Sort.by(sortBy).descending();
-        Pageable pageable = PageRequest.of(page, size, sort);
+        Pageable pageable = PageRequest.of(page, limit, sort);
         return bookRepository.findAll(pageable);
     }
 
@@ -52,7 +52,7 @@ public class BookService{
     public Book create(Long id, BookCreateRequest request){
         User curUser = userRepository.getReferenceById(id);
         Book newBook = new Book(request.title(), request.author(), request.content(), request.coverImageUrl(), curUser);
-        return bookRepository.saveAndFlush(newBook);
+        return bookRepository.save(newBook);
     }
 
     // B-04 도서 수정
@@ -61,7 +61,8 @@ public class BookService{
         Book existing = findById(id);
         checkEditable(existing, loginUserId);
         existing.update(request.title(), request.author(), request.content(), request.coverImageUrl());
-        return bookRepository.saveAndFlush(existing);
+        bookRepository.flush();
+        return bookRepository.save(existing);
     }
 
     // B-05 도서 삭제
@@ -71,7 +72,8 @@ public class BookService{
         checkEditable(book, loginUserId);
         try{
             bookLikeRepository.deleteByBook(book);
-            bookRepository.deleteById(id);
+            bookRepository.delete(book);
+            bookRepository.flush();
         }catch(DataIntegrityViolationException e){
             throw new BookException(BookErrorCode.BOOK_DELETE_CONFLICT);
         }catch(EmptyResultDataAccessException e){
