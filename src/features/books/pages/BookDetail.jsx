@@ -92,7 +92,7 @@ export default function BookDetail() {
                 aria-label={liked ? '좋아요 취소' : '좋아요'}
               >
                 <i
-                  className={`bi ${liked ? 'bi-bookmark-heart-fill' : 'bi-bookmark-heart'}`}
+                  className={`${liked ? 'bi-bookmark-heart-fill' : 'bi-bookmark-heart'}`}
                   aria-hidden="true"
                 />
               </button>

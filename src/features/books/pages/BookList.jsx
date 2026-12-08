@@ -1,13 +1,14 @@
-import { Link } from 'react-router-dom'
-import BookShelf from '../components/BookShelf.jsx'
-import '../styles/BookList.css'
-import useBookOpenEffect from '../hooks/useBookOpenEffect.js'
-import useBooks from '../hooks/useBooks.js'
-import useBookSearch from '../hooks/useBookSearch.js'
+import { Link } from 'react-router-dom';
+import BookShelf from '../components/BookShelf.jsx';
+import '../styles/BookList.css';
+import useBookOpenEffect from '../hooks/useBookOpenEffect.js';
+import useBooks from '../hooks/useBooks.js';
+import useBookSearch from '../hooks/useBookSearch.js';
+import BookChatbot from '../components/BookChatbot.jsx';
 
 export default function BookList() {
-  const [effectOn, setEffectOn] = useBookOpenEffect()
-  const { books, loading, error } = useBooks()
+  const [effectOn, setEffectOn] = useBookOpenEffect();
+  const { books, loading, error } = useBooks();
   const {
     query,
     setQuery,
@@ -18,7 +19,7 @@ export default function BookList() {
     isFiltered,
     filteredBooks,
     handleSearch,
-  } = useBookSearch(books)
+  } = useBookSearch(books);
 
   return (
     <section className="book-list-section">
@@ -64,10 +65,7 @@ export default function BookList() {
 
           <label className="book-list-sort-filter">
             <span>정렬</span>
-            <select
-              value={sortOrder}
-              onChange={(event) => setSortOrder(event.target.value)}
-            >
+            <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
               <option value="date">최신 날짜순</option>
               <option value="title">제목순</option>
               <option value="author">작가 이름순</option>
@@ -111,16 +109,17 @@ export default function BookList() {
       {!loading && !error && books.length === 0 && (
         <div className="empty">
           <p>아직 등록된 도서가 없어요</p>
-          <Link to="/books/new" className="btn">새 도서 등록</Link>
+          <Link to="/books/new" className="btn">
+            새 도서 등록
+          </Link>
         </div>
       )}
 
       {!loading && !error && books.length > 0 && (
-        <BookShelf
-          books={filteredBooks}
-          emptyMessage="검색 조건에 맞는 도서가 없어요"
-        />
+        <BookShelf books={filteredBooks} emptyMessage="검색 조건에 맞는 도서가 없어요" />
       )}
+
+      <BookChatbot books={books} />
     </section>
-  )
+  );
 }
