@@ -5,6 +5,8 @@ import com.aivle.bookapp.dto.request.BookCreateRequest;
 import com.aivle.bookapp.dto.request.BookUpdateRequest;
 import com.aivle.bookapp.dto.response.BookResponse;
 import com.aivle.bookapp.dto.response.BookSummaryResponse;
+import com.aivle.bookapp.exception.UserErrorCode;
+import com.aivle.bookapp.exception.UserException;
 import com.aivle.bookapp.service.BookLikeService;
 import com.aivle.bookapp.service.BookService;
 import jakarta.validation.Valid;
@@ -61,12 +63,15 @@ public class BookController {
         return ResponseEntity.ok(BookResponse.from(book, likeCount, liked));
     }
 
-    // 도서 등록 — 등록자는 로그인 세션에서 (요청 본문으로 받지 않음)
+    // 도서 등록 — 등록자는 로그인 세션에서 (요청 본문으로 받지 않음), 로그인 안 했으면 401
     @PostMapping
     public ResponseEntity<BookResponse> createBook(
             @Valid @RequestBody BookCreateRequest request,
             @SessionAttribute(name = "LOGIN_USER_ID", required = false) Long loginUserId
     ) {
+        if (loginUserId == null) {
+            throw new UserException(UserErrorCode.UNAUTHORIZED);
+        }
         Book savedBook = bookService.create(loginUserId, request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(BookResponse.from(savedBook));
