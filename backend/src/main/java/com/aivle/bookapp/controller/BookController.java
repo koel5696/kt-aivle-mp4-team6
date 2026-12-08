@@ -1,9 +1,16 @@
 package com.aivle.bookapp.controller;
 
 import com.aivle.bookapp.domain.Book;
+import com.aivle.bookapp.dto.request.BookCreateRequest;
+import com.aivle.bookapp.dto.request.BookUpdateRequest;
+import com.aivle.bookapp.dto.response.BookResponse;
+import com.aivle.bookapp.dto.response.BookSummaryResponse;
+import com.aivle.bookapp.service.BookLikeService;
 import com.aivle.bookapp.service.BookService;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
+import jakarta.validation.constraints.Min;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,48 +22,63 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.SessionAttribute;
 
 @RestController
 @RequestMapping("/books")
+@RequiredArgsConstructor
 public class BookController {
 
     private final BookService bookService;
+    private final BookLikeService bookLikeService;
 
-    public BookController(BookService bookService) {
-        this.bookService = bookService;
-    }
-
+    // 도서 목록 — page가 없으면 전체(프론트가 화면에서 검색·정렬·페이지 처리), 있으면 해당 페이지
     @GetMapping
-    public ResponseEntity<?> getBooks(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "8") int limit
+    public ResponseEntity<List<BookSummaryResponse>> getBooks(
+            @RequestParam(required = false) @Min(1) Integer page,
+            @RequestParam(defaultValue = "8") @Min(1) int limit
     ) {
-        if (page < 1 || limit < 1) {
-            return ResponseEntity.badRequest().build();
-        }
+        List<Book> books = (page == null)
+                ? bookService.findAll()
+                : bookService.getPage(page - 1, limit, "id").getContent();
 
-        Page<Book> result = bookService.getPage(page - 1, limit, "id");
-        return ResponseEntity.ok(result.getContent());
+        List<BookSummaryResponse> response = books.stream()
+                .map(BookSummaryResponse::from)
+                .toList();
+
+        return ResponseEntity.ok(response);
     }
 
+    // 도서 상세 — 좋아요 수와 로그인한 사용자가 눌렀는지 함께 (로그인 안 했으면 liked=false)
     @GetMapping("/{id}")
-    public ResponseEntity<?> getBook(@PathVariable Long id) {
-        return ResponseEntity.ok(bookService.findById(id));
+    public ResponseEntity<BookResponse> getBook(
+            @PathVariable Long id,
+            @SessionAttribute(name = "LOGIN_USER_ID", required = false) Long loginUserId
+    ) {
+        Book book = bookService.findById(id);
+        long likeCount = bookLikeService.countLikes(id);
+        boolean liked = bookLikeService.isLiked(loginUserId, id);
+        return ResponseEntity.ok(BookResponse.from(book, likeCount, liked));
     }
 
+    // 도서 등록 — 등록자는 로그인 세션에서 (요청 본문으로 받지 않음)
     @PostMapping
-    public ResponseEntity<?> createBook(@Valid @RequestBody Book request) {
-        Book savedBook = bookService.create(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedBook);
+    public ResponseEntity<BookResponse> createBook(
+            @Valid @RequestBody BookCreateRequest request,
+            @SessionAttribute(name = "LOGIN_USER_ID", required = false) Long loginUserId
+    ) {
+        Book savedBook = bookService.create(loginUserId, request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(BookResponse.from(savedBook));
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<?> updateBook(
+    public ResponseEntity<BookResponse> updateBook(
             @PathVariable Long id,
-            @RequestBody Book request
+            @Valid @RequestBody BookUpdateRequest request
     ) {
         Book updatedBook = bookService.update(id, request);
-        return ResponseEntity.ok(updatedBook);
+        return ResponseEntity.ok(BookResponse.from(updatedBook));
     }
 
     @DeleteMapping("/{id}")
@@ -65,13 +87,5 @@ public class BookController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/{id}/likes")
-    public ResponseEntity<?> likeBook(@PathVariable Long id) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
-    }
-
-    @DeleteMapping("/{id}/likes")
-    public ResponseEntity<?> unlikeBook(@PathVariable Long id) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
-    }
+    // 좋아요 API는 BookLikeController (/books/{id}/likes)
 }

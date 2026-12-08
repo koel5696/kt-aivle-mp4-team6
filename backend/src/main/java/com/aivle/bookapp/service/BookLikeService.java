@@ -46,4 +46,15 @@ public class BookLikeService {
         return bookLikeRepository.countByBook(
                 bookRepository.findById(bookId).orElseThrow(()->new BookException(BookErrorCode.BOOK_NOT_FOUND)));
     }
+
+    // 로그인한 사용자가 이 책에 좋아요를 눌렀는지 (로그인 안 했으면 false)
+    public boolean isLiked(Long userId, Long bookId){
+        if (userId == null) {
+            return false;
+        }
+        Book book = bookRepository.findById(bookId).orElseThrow(()->new BookException(BookErrorCode.BOOK_NOT_FOUND));
+        return userRepository.findById(userId)
+                .map(user -> bookLikeRepository.existsByUserAndBook(user, book))
+                .orElse(false);
+    }
 }
