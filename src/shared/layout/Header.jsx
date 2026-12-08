@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useToast } from '../contexts/ToastContext.js';
+import { useAuth } from '../contexts/AuthContext.js';
 import LoginModal from '../../features/auth/components/LoginModal.jsx';
 import './styles/Header.css';
 
@@ -10,15 +12,24 @@ export default function Header() {
   const closeLogin = useCallback(() => setLoginOpen(false), []);
 
   const navigate = useNavigate();
+  const toast = useToast();
+  const { isLoggedIn, loading, logoutState } = useAuth();
   const location = useLocation();
 
   function handleLoginSuccess() {
     if (location.pathname === '/signup') navigate('/');
   }
 
-  // TODO: 로그인 여부 받아와서 메뉴 표시 항목 변경 예정
-  // 로그인X: 도서 목록 / 로그인 / 회원가입
-  // 로그인O: 도서 목록 / 신규 등록 / 프로필아이콘(마이페이지)
+  async function handleLogout() {
+    closeMenu();
+    try {
+      await logoutState();
+      toast.success('로그아웃 되었어요');
+      navigate('/');
+    } catch (error) {
+      toast.error(error.message);
+    }
+  }
 
   function closeMenu() {
     setMenuOpen(false);
@@ -50,28 +61,40 @@ export default function Header() {
             도서 목록
           </NavLink>
 
-          <NavLink to="/books/new" onClick={closeMenu}>
-            신규 등록
-          </NavLink>
+          {!loading && isLoggedIn && (
+            <>
+              <NavLink to="/books/new" onClick={closeMenu}>
+                신규 등록
+              </NavLink>
 
-          <button
-            type="button"
-            className="nav-login"
-            onClick={() => {
-              closeMenu();
-              setLoginOpen(true);
-            }}
-          >
-            로그인
-          </button>
+              <NavLink to="/mypage" onClick={closeMenu}>
+                마이페이지
+              </NavLink>
 
-          <NavLink to="/signup" onClick={closeMenu}>
-            회원가입
-          </NavLink>
+              <button type="button" className="nav-login" onClick={handleLogout}>
+                로그아웃
+              </button>
+            </>
+          )}
 
-          <NavLink to="/mypage" onClick={closeMenu}>
-            마이페이지
-          </NavLink>
+          {!loading && !isLoggedIn && (
+            <>
+              <button
+                type="button"
+                className="nav-login"
+                onClick={() => {
+                  closeMenu();
+                  setLoginOpen(true);
+                }}
+              >
+                로그인
+              </button>
+
+              <NavLink to="/signup" onClick={closeMenu}>
+                회원가입
+              </NavLink>
+            </>
+          )}
         </nav>
       </div>
 
