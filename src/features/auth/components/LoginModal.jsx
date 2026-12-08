@@ -1,41 +1,31 @@
-import { useState } from 'react';
 import { useToast } from '../../../shared/contexts/ToastContext.js';
 import useModalBehavior from '../../../shared/hooks/useModalBehavior.js';
+import useLogin from '../hooks/useLogin.js';
 import '../styles/LoginModal.css';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function LoginModal({ onClose }) {
+export default function LoginModal({ onClose, onLoginSuccess }) {
   const toast = useToast();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
+  const { email,
+    setEmail,
+    password,
+    setPassword,
+    error,
+    submitting,
+    handleLogin } = useLogin();
 
   useModalBehavior(onClose);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!email.trim() || !password) {
-      setError('이메일과 비밀번호를 입력하세요.');
-      return;
-    }
-    if (!EMAIL_PATTERN.test(email.trim())) {
-      setError('올바른 이메일 형식이 아니에요.');
-      return;
-    }
 
-    setSubmitting(true);
-    setError(null);
-    try {
-      // TODO: 로그인 API 호출 예정
-      toast.success('로그인되었어요');
-      onLoginSuccess?.();
-      onClose();
-    } catch (err) {
-      setError(`로그인에 실패했어요 (${err.message})`);
-      setSubmitting(false);
-    }
+    const result = await handleLogin();
+
+    if (!result) return;
+
+    toast.success('로그인되었어요');
+    onLoginSuccess?.(result);
+    onClose();
   }
 
   return (
