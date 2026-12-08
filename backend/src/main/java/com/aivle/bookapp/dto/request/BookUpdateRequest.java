@@ -21,6 +21,6 @@ public record BookUpdateRequest(
     String content,
 
     @Size(max = 2_000_000)
-    @Pattern(regexp = "^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$", message = "표지 이미지 형식이 올바르지 않습니다.")
+    @Pattern(regexp = "^$|^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$", message = "표지 이미지 형식이 올바르지 않습니다.")
     String coverImageUrl
 ) {}
