@@ -85,6 +85,16 @@ public class BookService{
     }
 
 
+    // 상세 화면의 수정·삭제 버튼 표시용 — 로그인 안 했거나 권한이 없으면 false
+    public boolean isEditable(Book book, Long loginUserId) {
+        if (loginUserId == null) {
+            return false;
+        }
+        return userRepository.findById(loginUserId)
+                .map(book::isEditableBy)
+                .orElse(false);
+    }
+
     private void checkEditable(Book book, Long loginUserId) {
         User loginUser = userRepository.findById(loginUserId)
                 .orElseThrow(() -> new UserException(UserErrorCode.UNAUTHORIZED));

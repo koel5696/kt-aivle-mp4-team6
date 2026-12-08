@@ -52,7 +52,7 @@ public class BookController {
         return ResponseEntity.ok(response);
     }
 
-    // 도서 상세 — 좋아요 수와 로그인한 사용자가 눌렀는지 함께 (로그인 안 했으면 liked=false)
+    // 도서 상세 — 좋아요 수, 눌렀는지, 수정·삭제 가능 여부를 함께 (로그인 안 했으면 liked·editable=false)
     @GetMapping("/{id}")
     public ResponseEntity<BookResponse> getBook(
             @PathVariable Long id,
@@ -61,7 +61,8 @@ public class BookController {
         Book book = bookService.findById(id);
         long likeCount = bookLikeService.countLikes(id);
         boolean liked = bookLikeService.isLiked(loginUserId, id);
-        return ResponseEntity.ok(BookResponse.from(book, likeCount, liked));
+        boolean editable = bookService.isEditable(book, loginUserId);
+        return ResponseEntity.ok(BookResponse.from(book, likeCount, liked, editable));
     }
 
     // 도서 등록 — 등록자는 로그인 세션에서 (요청 본문으로 받지 않음), 로그인 안 했으면 401
