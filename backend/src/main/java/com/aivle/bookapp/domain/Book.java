@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
+import java.util.Objects;
+
 @Entity
 @Table(name = "books")
 @Getter
@@ -50,6 +52,14 @@ public class Book extends BaseEntity {
         if (author != null) this.author = author;
         if (content != null) this.content = content;
         if (coverImageUrl != null) this.coverImageUrl = coverImageUrl;
+    }
+
+    public boolean isEditableBy(User loginUser) {
+        if (loginUser.getRole() == Role.ADMIN) {
+            return true;                                   // 관리자는 전부 가능
+        }
+        return user != null                                // 등록자 없는 책은 관리자만
+                && Objects.equals(user.getId(), loginUser.getId());   // 본인 책인가
     }
 }
 
