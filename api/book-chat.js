@@ -87,10 +87,10 @@ JSON 형식으로 답변해.
       recommendations,
     });
   } catch (error) {
-    console.error(error);
+    console.error('Book chat error:', error);
 
     return res.status(500).json({
-      error: '챗봇 응답을 처리하지 못했습니다.',
+      error: error.message || '챗봇 응답을 처리하지 못했습니다.',
     });
   }
 }
