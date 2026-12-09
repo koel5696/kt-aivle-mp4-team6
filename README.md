@@ -296,25 +296,25 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 ### 도서 목록 (`/`)
 
-![도서 목록](docs/screenshots/list.png)
+![도서 목록](docs/screenshots/list.webp)
 
 등록된 도서를 책장 카드로 한눈에 보고, 제목·저자 검색과 표지 유무 필터, 페이지네이션으로 찾아볼 수 있어요.
 
 ### 도서 상세 (`/books/:id`)
 
-![도서 상세](docs/screenshots/detail.png)
+![도서 상세](docs/screenshots/detail.webp)
 
 표지 · 제목 · 지은이 · 등록일 · 수정일(내용이 바뀐 경우) · 책 소개를 확인해요. [커버 이미지 다운로드] · [수정하기] · [삭제]와, 아래 **AI 표지 만들기** 패널에서 표지를 바로 만들어 저장할 수 있어요.
 
 ### 도서 등록 (`/books/new`)
 
-![도서 등록](docs/screenshots/create.png)
+![도서 등록](docs/screenshots/create.webp)
 
 제목 · 저자 · 내용을 입력하고, 왼쪽 **AI 표지 만들기**에서 OpenAI API 키와 화질을 선택한 뒤 표지를 생성해 저장해요.
 
 ### 도서 수정 (`/books/:id/edit`)
 
-![도서 수정](docs/screenshots/edit.png)
+![도서 수정](docs/screenshots/edit.webp)
 
 기존 제목 · 저자 · 내용 · 표지가 폼에 채워지고, 같은 AI 표지 만들기로 표지를 다시 만들 수 있어요. 새로 만든 표지만 저장해야 반영돼요.
 
@@ -322,7 +322,7 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 | 없는 도서 | 잘못된 경로 | 서버 연결 실패 |
 |---|---|---|
-| ![없는 도서](docs/screenshots/not-found.png) | ![잘못된 경로](docs/screenshots/page-not-found.png) | ![서버 연결 실패](docs/screenshots/server-error.png) |
+| ![없는 도서](docs/screenshots/not-found.webp) | ![잘못된 경로](docs/screenshots/page-not-found.webp) | ![서버 연결 실패](docs/screenshots/server-error.webp) |
 
 <br>
 
