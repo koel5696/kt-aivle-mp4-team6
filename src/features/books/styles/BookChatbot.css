@@ -228,6 +228,11 @@
   font-size: 12px;
 }
 
+/* API 키는 텍스트 칸이지만 화면에는 ●●●로 표시 */
+.chatbot-api-key .api-key-input {
+  -webkit-text-security: disc;
+}
+
 .chatbot-api-key input:focus {
   border-color: #8a6445;
 }

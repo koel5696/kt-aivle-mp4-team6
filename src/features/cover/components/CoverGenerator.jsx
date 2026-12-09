@@ -37,10 +37,16 @@ export default function CoverGenerator({
       <div className="cover-gen-fields">
         <label className="cover-gen-field cover-gen-key">
           <span>OpenAI API 키</span>
+          {/* type="password"면 Chrome이 비밀번호 저장·업데이트를 물어봐서, 텍스트 칸을 CSS로 가림 */}
           <input
-            type="password"
+            type="text"
+            className="api-key-input"
+            name="openai-api-key"
             placeholder="sk-..."
             autoComplete="off"
+            spellCheck={false}
+            data-1p-ignore
+            data-lpignore="true"
             value={apiKey}
             onChange={(event) => changeApiKey(event.target.value)}
             disabled={locked}

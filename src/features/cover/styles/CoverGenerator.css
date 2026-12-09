@@ -43,6 +43,10 @@
 .cover-gen .cover-gen-field select {
   min-width: 140px;
 }
+/* API 키는 텍스트 칸이지만 화면에는 ●●●로 표시 */
+.cover-gen .api-key-input {
+  -webkit-text-security: disc;
+}
 .cover-gen .cover-gen-field input[aria-invalid='true'] {
   border-color: var(--danger);
   box-shadow: 0 0 0 3px rgba(224, 49, 49, 0.12);
