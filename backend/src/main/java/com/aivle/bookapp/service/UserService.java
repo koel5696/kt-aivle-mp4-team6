@@ -46,16 +46,4 @@ public class UserService {
         return userRepository.findById(id).orElseThrow(()-> new UserException(UserErrorCode.UNAUTHORIZED));
     }
 
-
-    // for user deletion
-//    public User findByEmail(String email) {
-//        return userRepository.findByEmail(email).orElseThrow(()->new UserException(UserErrorCode.UNAUTHORIZED));
-//    }
-
-//    @Transactional
-//    public void delete(String email){
-//        User user = findByEmail(email);
-//        userRepository.delete(user);
-//    }
-
 }
