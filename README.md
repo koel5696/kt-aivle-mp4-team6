@@ -1,14 +1,18 @@
 # 📚 작가의 산책 — AI 표지 생성 도서관리 시스템
 
 > KT AIVLE School AI 트랙 02반 6조 · 미니프로젝트 4차(Frontend) + 5차(Backend)
-> 도서를 등록·조회·수정·삭제하고, OpenAI GPT Image로 도서 내용에 어울리는 표지를 자동 생성하는 웹 서비스
+
+## 📌 프로젝트 개요
+
+도서를 등록·조회·수정·삭제하고, OpenAI GPT Image로 도서 내용에 어울리는 표지를 자동 생성하는 웹 서비스입니다.
 
 - **4차**: React 화면 + json-server(Mock API)로 도서 CRUD와 AI 표지 생성 구현
-- **5차**: json-server를 **Spring Boot + JPA + H2** 백엔드로 교체하고, 세션 로그인 · 좋아요로 확장
+- **5차**: json-server를 **Spring Boot + JPA + H2** 백엔드로 교체하고, 세션 로그인 · 권한 · 좋아요 · 마이페이지로 확장한 뒤 배포
+- **배포 주소**: https://kt-aivle-mp4-team6.vercel.app (프론트 Vercel · 백엔드 Render)
 
 <br>
 
-## 👥 팀원 및 역할
+## 👥 R&R (팀원 및 역할)
 
 ### 5차 (Backend)
 
@@ -145,9 +149,13 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 | 테이블 | 컬럼 | 제약조건 |
 |---|---|---|
-| **users** | `id` BIGINT PK, `email` VARCHAR(100), `password` VARCHAR(100) — BCrypt, `name` VARCHAR(20), `role` ENUM(`USER`, `ADMIN`) 기본 `USER`, `created_at`, `updated_at` (UTC) | `email` UNIQUE, 전부 NOT NULL |
-| **books** | `id` BIGINT PK, `user_id` FK(NULL 허용), `title` VARCHAR(50), `author` VARCHAR(20), `content` VARCHAR(1000), `cover_image_url` CLOB(NULL 허용, Data URL), `created_at`, `updated_at` | `user_id`·`cover_image_url` 외 NOT NULL. 회원 삭제 시 `user_id` → NULL (`ON DELETE SET NULL`), `user_id` 인덱스 |
-| **book_likes** | `id` BIGINT PK, `user_id` FK, `book_id` FK, `created_at` | 전부 NOT NULL. 회원·도서 삭제 시 함께 삭제 (`ON DELETE CASCADE`), `(user_id, book_id)` UNIQUE로 중복 좋아요 방지, `book_id` 인덱스 |
+| **users** | `id` BIGINT PK, `email` VARCHAR(50), `password` VARCHAR(100) — BCrypt, `name` VARCHAR(20), `role` ENUM(`USER`, `ADMIN`), `created_at`, `updated_at` (UTC) | `email` UNIQUE, 전부 NOT NULL. 회원가입은 서버에서 항상 `USER`로 저장 |
+| **books** | `id` BIGINT PK, `user_id` FK(NULL 허용), `title` VARCHAR(50), `author` VARCHAR(20), `content` VARCHAR(1000), `cover_image_url` CLOB(NULL 허용, Data URL), `created_at`, `updated_at` | `user_id`·`cover_image_url` 외 NOT NULL. 등록자가 없는 도서는 관리자만 수정·삭제 |
+| **book_likes** | `id` BIGINT PK, `user_id` FK, `book_id` FK, `created_at` | 전부 NOT NULL. `(user_id, book_id)` UNIQUE로 중복 좋아요 방지 |
+
+- `cover_image_url`은 `@Column(columnDefinition = "TEXT")`로 지정했고, H2는 TEXT를 CLOB으로 만듭니다.
+- 도서를 삭제하면 `BookService`가 그 도서의 좋아요를 먼저 지운 뒤 도서를 지웁니다 (`@Transactional`). 회원 탈퇴 기능은 없어 회원 삭제 규칙(`ON DELETE`)은 두지 않았습니다.
+- 인덱스는 따로 지정하지 않았고, H2가 FK 컬럼과 UNIQUE 제약에 자동으로 만듭니다.
 
 <br>
 
@@ -174,7 +182,7 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 | No | 기능명 | Method | URL | 인증 필요 | 요청 파라미터 | 응답 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-01 | AI 표지 저장 | PATCH | `/books/{id}` | ⭕ | Path: `id` / Body: `coverImageUrl` (Data URL) | `200` 수정된 도서 객체 | **B-04와 같은 API.** 별도 엔드포인트 없음 |
+| C-01 | AI 표지 저장 | PATCH | `/books/{id}` | ⭕ | Path: `id` / Body: `coverImageUrl` (Data URL) | `200` 수정된 도서 객체 | **B-04와 같은 API.** 별도 엔드포인트 없음. `data:image/(png\|jpeg\|webp);base64,...` 형식만, 최대 200만 자(약 2MB). 빈 값은 표지 없음 |
 | C-02 | AI 표지 생성 | POST | OpenAI ¹ | API Key | Body: `model`, `prompt`, `n`, `size`, `quality`, `output_format` | `data[0].b64_json` | **프론트에서 직접 호출.** 백엔드는 API 키를 다루지 않음 |
 
 ¹ `https://api.openai.com/v1/images/generations` (API Key는 사용자가 화면에 입력)
@@ -183,8 +191,8 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 | No | 기능명 | Method | URL | 인증 필요 | 요청 파라미터 | 응답 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A-01 | 회원가입 | POST | `/auth/signup` | ❌ | Body: `email`, `password`, `passwordConfirm`, `name` | `201` 회원 정보 (`id`, `email`, `name`) | 이메일 중복 시 `409`, 검증 실패·비밀번호 불일치 시 `400`. 비밀번호는 BCrypt 암호화 저장 |
-| A-02 | 로그인 | POST | `/auth/signin` | ❌ | Body: `email`, `password` | `200` 회원 정보 + 세션 쿠키 | 이메일·비밀번호 불일치 시 `401` |
+| A-01 | 회원가입 | POST | `/auth/signup` | ❌ | Body: `email`, `password`, `passwordConfirm`, `name` | `201` 회원 정보 (`id`, `email`, `name`, `role`, `createdAt`) | 이메일 중복 시 `409`, 검증 실패·비밀번호 불일치 시 `400`. 비밀번호는 BCrypt 암호화 저장. `role`은 요청으로 받지 않고 항상 `USER` |
+| A-02 | 로그인 | POST | `/auth/signin` | ❌ | Body: `email`, `password` | `200` 회원 정보 + 세션 쿠키 | 이메일이 없거나 비밀번호가 틀리면 같은 `401 LOGIN_FAILED` (가입 여부 노출 방지) |
 | A-03 | 로그아웃 | POST | `/auth/signout` | ⭕ | - | `204` 본문 없음 | 세션 무효화, 쿠키 제거 |
 
 ### 4. 좋아요 (Like)
@@ -206,10 +214,12 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 | 상황 | 상태 코드 | code | message 예시 |
 | --- | --- | --- | --- |
-| 입력값 검증 실패 · 비밀번호 확인 불일치 | `400` | `INVALID_INPUT` | 입력값을 다시 확인해 주세요.  |
+| 입력값 검증 실패 · 비밀번호 확인 불일치 | `400` | `INVALID_INPUT` | 입력값을 다시 확인해 주세요. (검증 실패는 첫 번째 필드의 메시지) |
+| JSON 형식 오류 | `400` | `INVALID_JSON` | 요청 형식이 올바르지 않아요. |
 | 로그인 필요 / 로그인 실패 | `401` | `UNAUTHORIZED`/`LOGIN_FAILED`| 로그인이 필요해요. / 로그인 실패, 이메일 또는 비밀번호가 올바르지 않아요. |
 | 권한 없음 (남의 도서 수정·삭제, 관리자는 허용) | `403` | `BOOK_FORBIDDEN` | 해당 도서를 관리할 권한이 없습니다. |
 | 도서 없음 · 좋아요 없음 | `404` | `BOOK_NOT_FOUND` / `LIKE_NOT_FOUND` | 요청하신 책을 찾을 수 없어요. / 좋아요를 찾을 수 없어요. |
+| 없는 주소 · 지원하지 않는 Method | `404` / `405` | `RESOURCE_NOT_FOUND` / `METHOD_NOT_ALLOWED` | 요청한 대상을 찾을 수 없어요. / 지원하지 않는 요청 방식이에요. |
 | 중복 (이메일, 좋아요) | `409` | `DUPLICATE_EMAIL` / `ALREADY_LIKED` | 이미 사용 중인 이메일이에요. / 이미 좋아요를 눌렀습니다. |
 | DB 관계가 존재하는 도서 삭제 시도 |`409`| `BOOK_DELETE_FAILED`|도서 삭제 실패, 다시 시도해 주세요.|
 | 이미 삭제된 도서 다시 삭제 시도 | `410` |`BOOK_DELETE_GONE`| 도서가 이미 삭제되었습니다.|
@@ -275,7 +285,14 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 <br>
 
-## 🖼 주요 화면
+## 🖼 주요 구현 결과
+
+| 구분 | 결과 |
+|---|---|
+| 교안 필수 | 도서 목록 · 상세 · 등록 · 부분 수정 · 삭제 API, `@Valid` 검증, 도메인 예외 + 전역 예외 처리, `@Transactional`, CORS, AI 표지 생성 · 재생성 · 저장까지 프론트와 연동 완료 |
+| 확장 | 세션 로그인 · 회원가입, 본인 · 관리자만 수정 · 삭제(403), 좋아요, 마이페이지, AI 도서 챗봇 |
+| 배포 | Vercel(프론트) + Render(백엔드, Docker), `main` 머지 시 자동 배포, GitHub Actions CI |
+| 표지 용량 | WebP 압축으로 High 화질 표지도 등록 요청 약 116KB (서버 제한 약 2MB의 6%) |
 
 ### 도서 목록 (`/`)
 
@@ -315,13 +332,15 @@ users 1 ──── N book_likes N ──── 1 books   (회원이 도서에 
 
 | 단계 | 시나리오 | API |
 |---|---|---|
-| 1. 목록 확인 | 웹에 접속하면 등록된 도서들이 책장 카드로 보이고, 각 카드에 표지 · 제목 · 저자 · 등록일이 표시된다. | `GET /books` |
-| 2. 신규 등록 | `[신규 등록]`을 누르고 제목 · 저자 · 내용을 입력해 저장한다. 입력이 비어 있으면 저장되지 않는다. 표지는 선택이다. | `POST /books` |
-| 3. 상세 조회 | 카드를 클릭하면 상세 페이지로 이동한다. | `GET /books/{id}` |
-| 4. AI 표지 생성 | 상세의 **AI 표지 만들기**에 API Key를 입력하고 표지를 만든다. 상세에서는 바로 저장되어 화면에 반영된다. | OpenAI Image API → `PATCH /books/{id}` |
-| 5. 재생성 | 마음에 안 들면 `[AI 표지 다시 만들기]`를 누른다. | `PATCH /books/{id}` |
-| 6. 수정 | `[수정하기]`를 누르면 기존 값이 폼에 채워진다. 고쳐 저장하면 수정일이 갱신된다. | `PATCH /books/{id}` |
-| 7. 삭제 | `[삭제]`를 누르고 확인하면 목록에서 즉시 사라진다. | `DELETE /books/{id}` |
+| 1. 목록 확인 | 웹에 접속하면 등록된 도서들이 책장 카드로 보이고, 각 카드에 표지 · 제목 · 저자 · 등록일 · 좋아요 수가 표시된다. | `GET /books` |
+| 2. 로그인 | 헤더의 `[로그인]`으로 로그인한다 (처음이면 `[회원가입]`). 새로고침해도 로그인이 유지된다. | `POST /auth/signin` · `GET /users/me` |
+| 3. 신규 등록 | `[신규 등록]`을 누르고 제목 · 저자 · 내용을 입력해 저장한다. 입력이 비어 있으면 저장되지 않는다. 표지는 선택이다. | `POST /books` |
+| 4. 상세 조회 | 카드를 클릭하면 상세 페이지로 이동한다. | `GET /books/{id}` |
+| 5. AI 표지 생성 | 상세의 **AI 표지 만들기**에 API Key를 입력하고 표지를 만든다. 상세에서는 바로 저장되어 화면에 반영된다. | OpenAI Image API → `PATCH /books/{id}` |
+| 6. 재생성 | 마음에 안 들면 `[AI 표지 다시 만들기]`를 누른다. | `PATCH /books/{id}` |
+| 7. 좋아요 | 상세에서 좋아요를 누르면 목록 카드의 좋아요 수도 늘어난다. 내가 누른 책은 마이페이지에서 모아 본다. | `POST /books/{id}/likes` · `GET /users/me/liked-books` |
+| 8. 수정 | `[수정하기]`를 누르면 기존 값이 폼에 채워진다. 고쳐 저장하면 수정일이 갱신된다. (본인 책 또는 관리자만) | `PATCH /books/{id}` |
+| 9. 삭제 | `[삭제]`를 누르고 확인하면 목록에서 즉시 사라진다. (본인 책 또는 관리자만) | `DELETE /books/{id}` |
 
 <br>
 
@@ -405,7 +424,7 @@ kt-aivle-mp4-team6/
 |---|---|---|
 | 1일차 | 1. 기획 · 설계 | 4차 프론트의 `db.json` · fetch 호출 분석 → ERD · API 명세(5개 엔드포인트) · R&R |
 | | 2. 환경설정 · 골격 | `com.aivle.bookapp` 생성, Entity → Repository → Service → Controller 골격, CORS · 설정 파일 |
-| 2일차 | 3. 조회 API | `GET /books`(페이지) · `GET /books/{id}`, 생성자 주입, H2 콘솔 · Postman 확인 |
+| 2일차 | 3. 조회 API | `GET /books`(전체 · 선택적 페이지) · `GET /books/{id}`, 생성자 주입, H2 콘솔 · Postman 확인 |
 | | 4. 등록 · 수정 · 삭제 | 요청 DTO + `@Valid` 검증, `POST`(201) · `PATCH`(부분 수정) · `DELETE`(204) |
 | 3일차 | 5. 예외 · 트랜잭션 | 도서 없음 예외, CUD `@Transactional`, 조회 `@Transactional(readOnly = true)` |
 | | 6. 전역 예외 처리 | `@RestControllerAdvice`로 404 · 400 · 500을 같은 형식(`status` · `code` · `message`)으로 응답 |
@@ -429,7 +448,7 @@ kt-aivle-mp4-team6/
 
 **3) API 정의서** → [🔌 API 명세](#-api-명세) 참고. 교안의 5개 엔드포인트를 프론트 호출 방식에 맞춰 설계.
 
-**4) R&R** → [👥 팀원 및 역할](#-팀원-및-역할) 참고.
+**4) R&R** → [👥 R&R (팀원 및 역할)](#-rr-팀원-및-역할) 참고.
 
 </details>
 
@@ -470,13 +489,16 @@ public Page<Book> getPage(int page, int size, String sortBy) {
 ```
 
 ```java
-// BookController — 엔티티 대신 응답 DTO로 변환해 반환
+// BookController — page가 없으면 전체(프론트가 검색·정렬·페이지 처리), 있으면 해당 페이지
 @GetMapping
 public ResponseEntity<List<BookSummaryResponse>> getBooks(
-        @RequestParam(defaultValue = "1") @Min(1) int page,
+        @RequestParam(required = false) @Min(1) Integer page,
         @RequestParam(defaultValue = "8") @Min(1) int limit) {
-    Page<Book> result = bookService.getPage(page - 1, limit, "id");
-    return ResponseEntity.ok(result.getContent().stream().map(BookSummaryResponse::from).toList());
+    List<Book> books = (page == null)
+            ? bookService.findAll()
+            : bookService.getPage(page - 1, limit, "id").getContent();
+    Map<Long, Long> likeCounts = bookLikeService.countLikesByBook();   // 좋아요 수를 한 번에 집계
+    return ResponseEntity.ok(books.stream().map(book -> BookSummaryResponse.from(book, likeCounts)).toList());
 }
 
 @GetMapping("/{id}")
@@ -627,6 +649,10 @@ private String coverImageUrl;
 | 표지 이미지가 db.json에 저장되지 않음 (4차) | 교안의 전역 설치 명령으로 받은 json-server(1.0 베타)가 프로젝트 버전(0.17.4)과 달라 저장이 막힌 것으로 추정. 버전을 맞춰도 표지 한 장이 약 3.4MB라 데이터가 너무 무거움 | 프로젝트 버전(`npm run server`)으로 통일하고, 요청 옵션을 PNG → WebP · 압축률 20으로 바꿔 한 장을 100KB 수준으로 줄임 |
 | Vercel 배포본에서 상세 주소로 바로 들어가면 404 (4차) | SPA는 `index.html` 하나로 동작하는데 서버가 `/books/12` 파일을 찾음 | `vercel.json`에 rewrite 추가 |
 | 잘못된 API 키인데 "네트워크 오류"로 안내 (4차) | 오류 응답에 CORS 헤더가 없어 브라우저가 상태 코드를 가림 | 오프라인일 때만 네트워크 오류, 아니면 API 키 확인 안내 |
+| React의 POST · PATCH · DELETE가 403 (5차 · 보안) | Spring Security 기본 설정은 CSRF 토큰을 요구하는데, React는 토큰 없이 JSON으로 요청 | CSRF를 끄는 대신 세션 쿠키를 `SameSite=Lax`로 설정해 다른 사이트에서 보낸 요청에는 쿠키가 실리지 않게 함 |
+| 남의 도서를 API로 직접 수정 · 삭제할 수 있는 위험 (5차 · 보안, IDOR) | 화면에서 버튼만 숨기면 `PATCH /books/{남의 id}`를 직접 호출해 우회 가능 | 서버에서 `Book.isEditableBy`로 본인 또는 관리자만 허용하고 아니면 `403 BOOK_FORBIDDEN`. 화면 버튼은 상세 응답의 `editable`로 표시만 함 |
+| 배포 환경에서 세션 쿠키가 실리지 않을 위험 (5차 · 배포) | 프론트(Vercel)와 백엔드(Render)는 도메인이 달라, `SameSite=Lax` 쿠키가 다른 사이트 요청으로 취급되어 전송되지 않음 | Vercel rewrite로 `/backend/*`를 Render로 전달해 브라우저 입장에서 같은 사이트로 만듦 (`VITE_API_BASE=/backend`). 로컬은 http라 쿠키 `secure` 설정을 환경변수(`SESSION_COOKIE_SECURE`)로 분리 |
+| 목록 좋아요 수 조회 시 쿼리 N+1번 (5차 · 성능) | 책마다 좋아요를 따로 세면 책 N권에 쿼리가 N+1번 발생 | `GROUP BY` 한 번으로 `Map<bookId, count>`를 만들어 목록에 붙임 → 책 수와 상관없이 쿼리 2번 (목록 1 + 집계 1). 목록 · 마이페이지 공통 사용 |
 
 <br>
 
