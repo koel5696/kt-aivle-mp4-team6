@@ -67,10 +67,16 @@ export default function BookCard({ book }) {
       <div className="book-card-tag">
         <strong>{book.title}</strong>
         <span>
-          {book.author} · {new Date(book.createdAt).toLocaleDateString('ko-KR')}
+          {book.author}
         </span>
-        <span className="book-card-likes" aria-label={`좋아요 ${book.likeCount ?? 0}개`}>
-          <i className="bi-bookmark-heart" aria-hidden="true" /> {book.likeCount ?? 0}
+        <span>
+          <span className='book-card-under'>
+            {new Date(book.createdAt).toLocaleDateString('ko-KR')}
+            <span className="book-card-likes" aria-label={`좋아요 ${book.likeCount ?? 0}개`}>
+              <i className="bi-bookmark-heart" aria-hidden="true" /> {book.likeCount ?? 0}
+            </span>
+          </span>
+
         </span>
       </div>
     </Link>
