@@ -15,6 +15,7 @@ export default function BookChatbot({ books = [] }) {
     closeChat,
     handleSubmit,
   } = useBookChat(books);
+  const isApiKeyEmpty = !apiKey.trim();
 
   return (
     <div className="book-chatbot">
@@ -58,9 +59,8 @@ export default function BookChatbot({ books = [] }) {
             {messages.map((message, index) => (
               <div
                 key={index}
-                className={`chat-message ${
-                  message.role === 'user' ? 'user' : message.role === 'error' ? 'error' : 'bot'
-                }`}
+                className={`chat-message ${message.role === 'user' ? 'user' : message.role === 'error' ? 'error' : 'bot'
+                  }`}
               >
                 <p>{message.text}</p>
 
@@ -104,11 +104,15 @@ export default function BookChatbot({ books = [] }) {
               type="text"
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="원하는 책을 이야기해 주세요."
-              disabled={loading}
+              placeholder={
+                isApiKeyEmpty
+                  ? '먼저 API 키를 입력해 주세요.'
+                  : '원하는 책을 이야기해 주세요.'
+              }
+              disabled={isApiKeyEmpty || loading}
             />
 
-            <button type="submit" disabled={!input.trim() || loading}>
+            <button type="submit" disabled={isApiKeyEmpty || !input.trim() || loading}>
               <i className="bi-send-fill" />
             </button>
           </form>
