@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getBook } from '../api/books.js';
+import { useAuth } from '../../../shared/contexts/AuthContext.js';
 
 // 불러오기 실패를 상태 코드로 구분해 화면에 보여줄 문구로 변환
 function getLoadErrorMessage(err) {
@@ -14,6 +15,7 @@ function getLoadErrorMessage(err) {
 // - error: 불러오기 실패 문구 (연결 실패 / 없는 도서 / 그 밖의 오류를 상태 코드로 구분)
 export default function useBook(id) {
   const [result, setResult] = useState({ id: null, book: null, error: null });
+  const { user } = useAuth();
 
   useEffect(() => {
     let cancelled = false;
@@ -32,7 +34,7 @@ export default function useBook(id) {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, user]);
 
   const loading = result.id !== id;
   return {
