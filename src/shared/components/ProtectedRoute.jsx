@@ -1,6 +1,7 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext.js';
 import Forbidden from '../pages/Forbidden.jsx';
+import useBook from '../../features/books/hooks/useBook.js';
 
 // 로그인X 오류
 export default function ProtectedRoute() {
@@ -34,17 +35,19 @@ export function GuestRoute() {
 
 // 관리자 여부
 export function AdminRoute() {
-  const { user, loading } = useAuth();
+  const { id } = useParams();
+  const { user, loading: authLoading } = useAuth();
+  const { book, loading: bookLoading } = useBook(id);
 
-  if (loading) {
-    return <div>로그인 상태를 확인하고 있어요...</div>;
+  if (authLoading || bookLoading) {
+    return <div>접근 권한을 확인하고 있어요...</div>;
   }
 
   if (!user) {
     return <Forbidden reason="unauthenticated" />;
   }
 
-  if (user.role !== 'ADMIN') {
+  if (!book?.editable) {
     return <Forbidden reason="forbidden" />;
   }
 
